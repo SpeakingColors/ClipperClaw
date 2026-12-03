@@ -1,0 +1,7 @@
+build/
+*.o
+.DS_Store
+__pycache__/
+*.pyc
+*.png
+!docs/**/*.png
