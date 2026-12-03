@@ -21,11 +21,11 @@ const MONO="10px 'JetBrains Mono',monospace";
 
 /* ===== scope: what gets clipped ===== */
 function scopeDisplay(win,opts){
- const [w,cv]=cvw(); const st={ms:opts.ms||400,ym:1.1};
+ const [w,cv]=cvw(); const st={ms:opts.ms||3200,ym:1.1,sync:false,beats:8};
  const draw=()=>{
   const g=fit(cv); if(!g) return; const W=cv.clientWidth,H=cv.clientHeight,T=win.T,N=SRC.length;
   g.fillStyle=T.dsp; g.fillRect(0,0,W,H);
-  const pl=32,pr=W-6,cw=pr-pl,span=Math.round(st.ms/1000*FS), s0=Math.floor(FR.pos-span*0.3);
+  const pl=32,pr=W-6,cw=pr-pl,span=st.sync?Math.round(st.beats*60/BPM*FS):Math.round(st.ms/1000*FS), s0=Math.floor(FR.pos-span*0.3);
   const pM=new Float32Array(cw),pm=new Float32Array(cw),sM=new Float32Array(cw),sm=new Float32Array(cw); let pk=0;
   for(let i=0;i<cw;i++){
    const a=s0+Math.floor(i*span/cw), b=Math.max(a+1,s0+Math.floor((i+1)*span/cw));
@@ -58,7 +58,12 @@ function scopeDisplay(win,opts){
   g.fillStyle=T.clip; g.textAlign='right'; g.fillText('Ceiling '+P.ceil.toFixed(1)+' dB',pr-4,Math.max(9,Y(c)-7));
   // now
   const nx=pl+cw*0.3; g.strokeStyle=T.acc; g.lineWidth=1.2; g.beginPath(); g.moveTo(nx,0);g.lineTo(nx,H);g.stroke(); g.fillStyle=T.acc; g.textAlign='left'; g.fillText('now',nx+3,H-8);
-  g.fillStyle=T.cap; g.textAlign='center'; for(const f of [0.1,0.5,0.7,0.9]){ const tm=(f-0.3)*st.ms; g.fillText((Math.abs(tm)>=1000?(tm/1000).toFixed(1)+' s':tm.toFixed(0)+' ms'),pl+cw*f,H-8); }
+  if(st.sync){
+   const bs=60/BPM*FS; let b=Math.ceil(s0/bs); g.textAlign='left';
+   for(;b*bs<s0+span;b++){const x=pl+(b*bs-s0)/span*cw, bar=((b%4)+4)%4===0; g.strokeStyle=bar?'#ffffff55':'#ffffff22'; g.lineWidth=1; g.beginPath(); g.moveTo(x+.5,0);g.lineTo(x+.5,H-14);g.stroke(); if(bar&&cw/(st.beats/4)>60){g.fillStyle=T.cap;g.fillText('bar '+((Math.floor(b/4)%2+2)%2+1),x+3,H-8);}}
+  } else {
+   g.fillStyle=T.cap; g.textAlign='center'; for(const f of [0.1,0.5,0.7,0.9]){ const tm=(f-0.3)*st.ms; g.fillText((Math.abs(tm)>=1000?(tm/1000).toFixed(1)+' s':tm.toFixed(0)+' ms'),pl+cw*f,H-8); }
+  }
   st.hit={pl,pr,Y,ym};
  };
  // drag the ceiling line
@@ -68,7 +73,10 @@ function scopeDisplay(win,opts){
  cv.addEventListener('pointermove',e=>{if(drag)ceilFromEvent(e);});
  cv.addEventListener('pointerup',()=>drag=false); cv.style.cursor='ns-resize';
  w.setAttribute('data-tip','Drag up or down to move the ceiling. Pink is the part the clipper cuts off. The outline is the signal before clipping.');
- const zs=mk('div','zs'); [400,800,1600,3200].forEach(m=>{const b=mk('button','b',m>=1000?(m/1000)+' s':m+' ms');b.type='button';b.onclick=()=>{st.ms=m;zs.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===b));};if(m===st.ms)b.classList.add('on');b.setAttribute('data-tip','Time window shown in the display.');zs.appendChild(b);});
+ const zs=mk('div','zs'); const TL=opts.narrow?[[800,'800 ms'],[1600,'1.6 s'],[3200,'3.2 s'],[6400,'6.4 s']]:[[400,'400 ms'],[800,'800 ms'],[1600,'1.6 s'],[3200,'3.2 s'],[6400,'6.4 s'],[12800,'12.8 s']], SL=opts.narrow?[[4,'1 bar'],[8,'2 bars'],[16,'4 bars']]:[[1,'1 beat'],[4,'1 bar'],[8,'2 bars'],[16,'4 bars'],[32,'8 bars']];
+ const sb=mk('button','b','Sync'); sb.type='button'; sb.setAttribute('data-tip','Sync ties the window length to the host tempo (beats and bars) and draws the beat grid. Off shows a window in time. Longer windows scroll slower.'); zs.appendChild(sb);
+ const bt=[]; const mkBtns=()=>{ bt.forEach(b=>b.remove()); bt.length=0; (st.sync?SL:TL).forEach(([v,l])=>{const b=mk('button','b',l);b.type='button';b.classList.toggle('on',st.sync?v===st.beats:v===st.ms);b.setAttribute('data-tip',st.sync?'Window length in beats at the host tempo.':'Time window shown in the display. Longer windows scroll slower.');b.onclick=()=>{if(st.sync)st.beats=v;else st.ms=v;mkBtns();};zs.appendChild(b);bt.push(b);}); sb.classList.toggle('on',st.sync); };
+ sb.onclick=()=>{st.sync=!st.sync; if(st.sync&&!SL.some(x=>x[0]===st.beats))st.beats=SL[1][0]; if(!st.sync&&!TL.some(x=>x[0]===st.ms))st.ms=3200; mkBtns();}; mkBtns();
  return {el:w,zs,draw};
 }
 

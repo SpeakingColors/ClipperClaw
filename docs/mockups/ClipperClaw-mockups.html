@@ -134,11 +134,11 @@ h2{font-size:20px;margin:0 0 4px;color:#E1CBF4;letter-spacing:.04em;text-transfo
 <select id="src" aria-label="Demo source"></select>
 <button id="load" type="button">Load file</button><input id="fi" type="file" accept="audio/*" hidden>
 <span class="lbl">Volume</span><input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume">
-<span class="note" id="rnote">Press Play, then turn knobs while it plays.</span></div>
+<span class="lbl">Tempo 150 BPM</span><span class="lbl">Tempo 150 BPM</span><span class="note" id="rnote">Press Play, then turn knobs while it plays.</span></div>
 <div id="pgs"></div>
 <script>'use strict';
 /* ===== basics ===== */
-const FS=44100;
+const FS=44100, BPM=150;
 const dB2l=d=>Math.pow(10,d/20), l2dB=x=>20*Math.log10(Math.max(Math.abs(x),1e-9)), clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 function mk(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 const OSN=[1,2,4,8];
@@ -190,12 +190,55 @@ function clipSample(x,c,T,w,sh){
  if(sh===1){const a=x<0?-x:x; if(a<=T) return x; const y=T+w*Math.tanh((a-T)/w); return x<0?-y:y;}
  return c*Math.tanh(x/c);
 }
+function lncosh(z){z=z<0?-z:z;return z+Math.log1p(Math.exp(-2*z))-0.6931471805599453;}
+function clipF(x,c,T,w,sh){ /* antiderivative of clipSample, even */
+ const a=x<0?-x:x;
+ if(sh===0||(sh===1&&w<1e-6)) return a<=c?a*a*0.5:c*c*0.5+c*(a-c);
+ if(sh===1){ if(a<=T) return a*a*0.5; return T*T*0.5+T*(a-T)+w*w*lncosh((a-T)/w); }
+ return c*c*lncosh(a/c);
+}
+/* first order ADAA: no hard corner edges, much less aliasing */
+function clipA(x,xp,c,T,w,sh){
+ const d=x-xp; if(d>1e-5||d<-1e-5) return (clipF(x,c,T,w,sh)-clipF(xp,c,T,w,sh))/d;
+ return clipSample((x+xp)*0.5,c,T,w,sh);
+}
+/* oversampled clip path: Kaiser sinc up, ADAA clip at the fast rate, Kaiser FIR down.
+   Every path has the same latency LAT (base samples) so switching 1x/2x/4x/8x never moves the sound in time. */
+const UP=12, DN=9, LAT=UP+DN, KERN={}, IKERN={};
+function bessel0(x){let s=1,t=1;for(let k=1;k<30;k++){t*=(x/(2*k))*(x/(2*k));s+=t;}return s;}
+function kaiser(r,beta,b0){return bessel0(beta*Math.sqrt(Math.max(0,1-r*r)))/b0;}
+function kernel(os){
+ if(KERN[os]) return KERN[os]; const c=DN*os+os-1, M=2*c+1, h=new Float64Array(M);
+ if(os===1){h[c]=1;} else { const fc=0.5/os, b0=bessel0(7); let sum=0;
+  for(let m=0;m<M;m++){const d=m-c, s=d===0?2*fc:Math.sin(2*Math.PI*fc*d)/(Math.PI*d); h[m]=s*kaiser(d/c,7,b0); sum+=h[m];}
+  for(let m=0;m<M;m++) h[m]/=sum; }
+ return KERN[os]=h;
+}
+function ikernel(os){
+ if(IKERN[os]) return IKERN[os]; const out=[], b0=bessel0(8);
+ for(let j=0;j<os;j++){ const fr=j/os, h=new Float64Array(2*UP); let sum=0;
+  if(j===0){h[UP-1]=1;} else { for(let m=0;m<2*UP;m++){const d=fr-(m-(UP-1)), s=Math.sin(Math.PI*d)/(Math.PI*d); h[m]=s*kaiser(d/UP,8,b0); sum+=h[m];} for(let m=0;m<2*UP;m++) h[m]/=sum; }
+  out.push(h); }
+ return IKERN[os]=out;
+}
+class ClipPath{
+ constructor(os,sh){this.os=os;this.sh=sh;this.h=kernel(os);this.ik=ikernel(os);this.M=this.h.length;this.hist=new Float64Array(this.M);this.i=0;this.sp=0;this.xh=new Float64Array(2*UP);this.xi=0;}
+ step(x,c,T,w){
+  const os=this.os, sh=this.sh, M=this.M, hist=this.hist, xh=this.xh, U2=2*UP; let i=this.i, sp=this.sp;
+  xh[this.xi]=x; this.xi=(this.xi+1)%U2; const x0=this.xi;
+  for(let j=0;j<os;j++){
+   const kk=this.ik[j]; let v=0, q=x0; for(let m=0;m<U2;m++){v+=kk[m]*xh[q]; q++; if(q>=U2)q=0;}
+   hist[i]=clipA(v,sp,c,T,w,sh); sp=v; i++; if(i>=M)i=0;
+  }
+  this.i=i; this.sp=sp; const h=this.h; let acc=0, k=i; for(let m=0;m<M;m++){k--; if(k<0)k=M-1; acc+=h[m]*hist[k];} return acc;
+ }
+}
 function renderClip(inp,D,pre,shp,out){
- const n=inp.length, os=D.os; let prev=inp[n-1]*D.g;
+ const n=inp.length, path=new ClipPath(D.os,D.sh), wu=Math.min(n-2,4*LAT+8);
+ for(let i=n-wu;i<n;i++) path.step(inp[i]*D.g,D.c,D.T,D.w);
  for(let i=0;i<n;i++){
-  const x=inp[i]*D.g; pre[i]=x;
-  let acc=0; for(let j=1;j<=os;j++) acc+=clipSample(prev+(x-prev)*j/os,D.c,D.T,D.w,D.sh);
-  const s=acc/os; shp[i]=s; out[i]=(inp[i]*D.dry+s*D.wet)*D.trim; prev=x;
+  const x=inp[i]*D.g, d=inp[(i-LAT+n)%n]; pre[i]=d*D.g;
+  const s=path.step(x,D.c,D.T,D.w); shp[i]=s; out[i]=(d*D.dry+s*D.wet)*D.trim;
  }
 }
 function calcStats(inp,pre,shp,out,D){
@@ -242,8 +285,8 @@ const eng={ctx:null,node:null,gain:null,playing:false,rep:null,pos:0,prev:0,rate
   try{
    const AC=window.AudioContext||window.webkitAudioContext;
    try{this.ctx=new AC({sampleRate:FS});}catch(e){this.ctx=new AC();}
-   this.rate=FS/this.ctx.sampleRate; this.a=1-Math.exp(-1/(0.01*this.ctx.sampleRate));
-   this.s=Object.assign({},this.t);
+   this.rate=FS/this.ctx.sampleRate; this.a=1-Math.exp(-1/(0.01*this.ctx.sampleRate)); this.fstep=1/(0.012*this.ctx.sampleRate);
+   this.s=Object.assign({},this.t); this.s.cs=this.t.sh; this.s.co=this.t.os; this.s.f=1; this.s.cur=new ClipPath(this.t.os,this.t.sh); this.s.old=null; this.xr=new Float64Array(64); this.ri=0;
    this.node=this.ctx.createScriptProcessor(2048,1,1);
    this.gain=this.ctx.createGain(); this.gain.gain.value=this.vol;
    this.node.onaudioprocess=e=>this.proc(e);
@@ -265,9 +308,16 @@ const eng={ctx:null,node:null,gain:null,playing:false,rep:null,pos:0,prev:0,rate
   for(let i=0;i<n;i++){
    s.g+=(t.g-s.g)*a; s.c+=(t.c-s.c)*a; s.T+=(t.T-s.T)*a; s.w+=(t.w-s.w)*a; s.dry+=(t.dry-s.dry)*a; s.wet+=(t.wet-s.wet)*a; s.trim+=(t.trim-s.trim)*a; s.mg+=(t.mg-s.mg)*a; s.byp+=(t.byp-s.byp)*a;
    const i0=pos|0, f=pos-i0, i1=i0+1>=N?0:i0+1, xin=L[i0]*(1-f)+L[i1]*f, x=xin*s.g;
-   let acc=0; const os=t.os; for(let j=1;j<=os;j++) acc+=clipSample(prev+(x-prev)*j/os,s.c,s.T,s.w,t.sh);
-   const sh=acc/os, y=((xin*s.dry+sh*s.wet)*s.trim)*(1-s.byp)+xin*s.mg*s.byp;
-   out[i]=y>1?1:(y<-1?-1:y); prev=x; pos+=r; if(pos>=N) pos-=N;
+   let pd=pos-LAT*r; if(pd<0)pd+=N; const d0=pd|0, df=pd-d0, d1=d0+1>=N?0:d0+1, xd=L[d0]*(1-df)+L[d1]*df;
+   if(s.f>=1&&(s.cs!==t.sh||s.co!==t.os)){
+    s.old=s.cur; const np=new ClipPath(t.os,t.sh); const xr=this.xr; let q=this.ri;
+    for(let k=63;k>=1;k--){np.step(xr[(q-k+64)&63],s.c,s.T,s.w);} s.cur=np; s.cs=t.sh; s.co=t.os; s.f=0;
+   }
+   let sh=s.cur.step(x,s.c,s.T,s.w);
+   if(s.f<1){ const o=s.old.step(x,s.c,s.T,s.w); s.f+=this.fstep; if(s.f>=1){s.f=1;s.old=null;} const q=s.f*s.f*(3-2*s.f); sh=o+(sh-o)*q; }
+   this.xr[this.ri]=x; this.ri=(this.ri+1)&63;
+   const y=((xd*s.dry+sh*s.wet)*s.trim)*(1-s.byp)+xd*s.mg*s.byp;
+   const ay=y<0?-y:y; out[i]=ay>0.98?(y<0?-1:1)*(0.98+0.02*Math.tanh((ay-0.98)/0.02)):y; prev=x; pos+=r; if(pos>=N) pos-=N;
   }
   this.pos=pos; this.prev=prev;
  },
@@ -372,13 +422,13 @@ function closeDlg(win){ if(win.dlg){win.dlg.remove();win.dlg=null;} }
 
 /* ===== presets ===== */
 const FACT=[
- {n:'Kick Tamer',p:{inDb:6,outDb:0,ceil:-2,knee:15,shape:1,os:1,dry:0,wet:100}},
- {n:'Clean Peaks',p:{inDb:3,outDb:0,ceil:-1,knee:30,shape:1,os:1,dry:0,wet:100}},
- {n:'Gentle Glue',p:{inDb:2,outDb:0,ceil:-0.5,knee:70,shape:1,os:1,dry:0,wet:100}},
+ {n:'Kick Tamer',p:{inDb:6,outDb:0,ceil:-2,knee:15,shape:1,os:2,dry:0,wet:100}},
+ {n:'Clean Peaks',p:{inDb:3,outDb:0,ceil:-1,knee:30,shape:1,os:2,dry:0,wet:100}},
+ {n:'Gentle Glue',p:{inDb:2,outDb:0,ceil:-0.5,knee:70,shape:1,os:2,dry:0,wet:100}},
  {n:'Hardstyle Loud',p:{inDb:9,outDb:0,ceil:-0.3,knee:25,shape:1,os:2,dry:0,wet:100}},
- {n:'Warm Push',p:{inDb:5,outDb:0,ceil:-1.5,knee:50,shape:2,os:1,dry:0,wet:100}},
- {n:'Parallel Crunch',p:{inDb:12,outDb:0,ceil:-3,knee:0,shape:0,os:1,dry:50,wet:50}},
- {n:'Init',p:{inDb:0,outDb:0,ceil:0,knee:0,shape:0,os:0,dry:0,wet:100}}
+ {n:'Warm Push',p:{inDb:5,outDb:0,ceil:-1.5,knee:50,shape:2,os:2,dry:0,wet:100}},
+ {n:'Parallel Crunch',p:{inDb:12,outDb:0,ceil:-3,knee:0,shape:0,os:2,dry:50,wet:50}},
+ {n:'Init',p:{inDb:0,outDb:0,ceil:0,knee:15,shape:1,os:2,dry:0,wet:100}}
 ];
 const PS={list:FACT.map(f=>({n:f.n,p:Object.assign({},f.p),user:false})),idx:0};
 const PKEYS=['inDb','outDb','ceil','knee','shape','os','dry','wet'];
@@ -433,7 +483,7 @@ function importDlg(win){
 /* ===== header and footer ===== */
 function buildHeader(win){
  const h=mk('div','hdr');
- h.innerHTML=`<div class="brand">${catHead(30)}<div><div class="bn nm">${NAME}</div><div class="bs">Studio 87</div></div></div>
+ h.innerHTML=`<div class="brand">${logo2(34)}<div><div class="bn nm">${NAME}</div><div class="bs">Studio 87</div></div></div>
  <div class="pbar"><button class="b" data-pv="-1" data-tip="Previous preset" aria-label="Previous preset">&#8249;</button><div class="pname" data-tip="Click to open the preset list. Double click to rename." tabindex="0"></div><button class="b" data-pv="1" data-tip="Next preset" aria-label="Next preset">&#8250;</button>
  <button class="b" data-a="save" data-tip="Save your settings as a preset. You choose whether to overwrite or save as new.">Save</button><button class="b" data-a="more" data-tip="Rename, delete, export or import presets.">More</button></div>
  <div class="sp"></div>
@@ -473,23 +523,28 @@ function guideDlg(win){
  <li>Drag a knob up or down. Hold Shift for fine steps. Double click to reset. Arrow keys and mouse wheel also work.</li>
  <li>Drag the pink ceiling line or the handles on the curve and the knobs follow.</li>
  <li><span class="hl">Auto</span> finds the In level for a loudness goal at your ceiling.</li>
+ <li>The scope can run in time or synced to the host tempo (Sync). Pick a longer window to slow it down. Settings switches the view and the colour scheme.</li>
+ <li>Clipping is clean by default. <span class="hl">Warm</span> is the optional colour.</li>
  <li><span class="hl">Bypass</span> compares with the original. <span class="hl">Match</span> levels the bypassed sound so you compare tone, not volume.</li>
  <li>Click the meters to clear the clip lights. Double click a wood side to reset the window size.</li></ul>`);
 }
 function settingsDlg(win){
+ const VN={scope:'Scope',curve:'Curve',loop:'Loop'}; const vopts=Object.keys(VN).map(k=>`<option value="${k}"${win.view===k?' selected':''}>${VN[k]}</option>`).join('');
  const opts=Object.keys(LOOKS).map(k=>`<option value="${k}"${win.look===k?' selected':''}>${LOOKS[k].name}</option>`).join('');
  openDlg(win,`<h3>Settings</h3>
  <div class="setrow"><span>Info bubbles</span><button class="b ${S.tips?'on':''}" id="s1">${S.tips?'On':'Off'}</button></div>
  <div class="setrow"><span>Power saving (slower drawing)</span><button class="b ${S.power?'on':''}" id="s2">${S.power?'On':'Off'}</button></div>
  <div class="setrow"><span>Colour scheme</span><select id="s3" style="width:210px">${opts}</select></div>
- <p>Colour scheme is saved with the plugin settings, not with presets.</p>`,[{t:'Close',on:1}],b=>{
+ <div class="setrow"><span>View</span><select id="s4" style="width:210px">${vopts}</select></div>
+ <p>Colour scheme and view are saved with the plugin settings, not with presets. All views control the same plugin.</p>`,[{t:'Close',on:1}],b=>{
   b.querySelector('#s1').onclick=e=>{S.tips=!S.tips;e.target.textContent=S.tips?'On':'Off';e.target.classList.toggle('on',S.tips);};
   b.querySelector('#s2').onclick=e=>{S.power=!S.power;e.target.textContent=S.power?'On':'Off';e.target.classList.toggle('on',S.power);};
   b.querySelector('#s3').onchange=e=>applyLook(win,e.target.value);
+  b.querySelector('#s4').onchange=e=>win.setView(e.target.value);
  });
 }
 function aboutDlg(win){
- openDlg(win,`<h3>About &amp; Support</h3><ul>
+ openDlg(win,`<h3>About &amp; Support</h3><div style="display:flex;justify-content:center;margin:4px 0">${logo2(64)}</div><ul>
  <li><span class="nm hl">${NAME}</span> by Studio 87, version 0.1 (design mockup).</li>
  <li>Free and open source, licence AGPL-3.0-or-later. Collects nothing and makes no network calls.</li>
  <li>Your presets live in your user data folder under Studio 87, in a folder named after the plugin. Uninstalling keeps them unless you choose to delete them.</li>
@@ -497,8 +552,9 @@ function aboutDlg(win){
  <p><a href="https://ko-fi.com/studio87" target="_blank" rel="noopener">ko-fi.com/studio87</a></p>`);
 }
 function buildFooter(win){
- const f=mk('div','ftr'); f.innerHTML=`<span>Studio 87 · <span class="nm">${NAME}</span> v0.1 design mockup</span><span><button class="b" data-tip="Cycles the window size: 75%, 100%, 125%, 150%. Drag any edge or corner to resize. Double click a wood side to reset.">100%</button> <span class="sz"></span></span>`;
- win.zoomBtn=f.querySelector('button'); win.sizeRO=f.querySelector('.sz');
+ const f=mk('div','ftr'); f.style.justifyContent='flex-end';
+ f.innerHTML=`<button class="b" data-tip="Cycles the window size: 75%, 100%, 125%, 150%. Drag any edge or corner to resize. Double click a wood side to reset.">100%</button>`;
+ win.zoomBtn=f.querySelector('button'); win.sizeRO={};
  return f;
 }
 
@@ -544,7 +600,7 @@ function seg(key,labels,title,tip){
 function toggle(key,label,tip){
  const b=mk('button','b',label); b.type='button'; b.setAttribute('data-tip',tip); b.onclick=()=>setP(key,P[key]?0:1,true); bind(key,v=>{b.classList.toggle('on',!!v);}); return b;
 }
-const SHAPE_TIP='Hard cuts flat at the ceiling. Smooth rounds the corner using Knee. Warm bends the whole signal gently, like soft saturation.';
+const SHAPE_TIP='Smooth (default) is clean and transparent: it rounds the corner using Knee. Hard cuts flat at the ceiling. Warm is the colour option: it bends the whole signal like soft saturation, so it changes the tone.';
 const OS_TIP='Oversampling runs the clipper at a higher rate to reduce harsh digital buzz. Higher costs more CPU.';
 const shapeSeg=()=>seg('shape',['Hard','Smooth','Warm'],'Shape',SHAPE_TIP);
 const osSeg=()=>seg('os',['Off','2x','4x','8x'],'Oversample',OS_TIP);
@@ -572,11 +628,11 @@ const MONO="10px 'JetBrains Mono',monospace";
 
 /* ===== scope: what gets clipped ===== */
 function scopeDisplay(win,opts){
- const [w,cv]=cvw(); const st={ms:opts.ms||400,ym:1.1};
+ const [w,cv]=cvw(); const st={ms:opts.ms||3200,ym:1.1,sync:false,beats:8};
  const draw=()=>{
   const g=fit(cv); if(!g) return; const W=cv.clientWidth,H=cv.clientHeight,T=win.T,N=SRC.length;
   g.fillStyle=T.dsp; g.fillRect(0,0,W,H);
-  const pl=32,pr=W-6,cw=pr-pl,span=Math.round(st.ms/1000*FS), s0=Math.floor(FR.pos-span*0.3);
+  const pl=32,pr=W-6,cw=pr-pl,span=st.sync?Math.round(st.beats*60/BPM*FS):Math.round(st.ms/1000*FS), s0=Math.floor(FR.pos-span*0.3);
   const pM=new Float32Array(cw),pm=new Float32Array(cw),sM=new Float32Array(cw),sm=new Float32Array(cw); let pk=0;
   for(let i=0;i<cw;i++){
    const a=s0+Math.floor(i*span/cw), b=Math.max(a+1,s0+Math.floor((i+1)*span/cw));
@@ -609,7 +665,12 @@ function scopeDisplay(win,opts){
   g.fillStyle=T.clip; g.textAlign='right'; g.fillText('Ceiling '+P.ceil.toFixed(1)+' dB',pr-4,Math.max(9,Y(c)-7));
   // now
   const nx=pl+cw*0.3; g.strokeStyle=T.acc; g.lineWidth=1.2; g.beginPath(); g.moveTo(nx,0);g.lineTo(nx,H);g.stroke(); g.fillStyle=T.acc; g.textAlign='left'; g.fillText('now',nx+3,H-8);
-  g.fillStyle=T.cap; g.textAlign='center'; for(const f of [0.1,0.5,0.7,0.9]){ const tm=(f-0.3)*st.ms; g.fillText((Math.abs(tm)>=1000?(tm/1000).toFixed(1)+' s':tm.toFixed(0)+' ms'),pl+cw*f,H-8); }
+  if(st.sync){
+   const bs=60/BPM*FS; let b=Math.ceil(s0/bs); g.textAlign='left';
+   for(;b*bs<s0+span;b++){const x=pl+(b*bs-s0)/span*cw, bar=((b%4)+4)%4===0; g.strokeStyle=bar?'#ffffff55':'#ffffff22'; g.lineWidth=1; g.beginPath(); g.moveTo(x+.5,0);g.lineTo(x+.5,H-14);g.stroke(); if(bar&&cw/(st.beats/4)>60){g.fillStyle=T.cap;g.fillText('bar '+((Math.floor(b/4)%2+2)%2+1),x+3,H-8);}}
+  } else {
+   g.fillStyle=T.cap; g.textAlign='center'; for(const f of [0.1,0.5,0.7,0.9]){ const tm=(f-0.3)*st.ms; g.fillText((Math.abs(tm)>=1000?(tm/1000).toFixed(1)+' s':tm.toFixed(0)+' ms'),pl+cw*f,H-8); }
+  }
   st.hit={pl,pr,Y,ym};
  };
  // drag the ceiling line
@@ -619,7 +680,10 @@ function scopeDisplay(win,opts){
  cv.addEventListener('pointermove',e=>{if(drag)ceilFromEvent(e);});
  cv.addEventListener('pointerup',()=>drag=false); cv.style.cursor='ns-resize';
  w.setAttribute('data-tip','Drag up or down to move the ceiling. Pink is the part the clipper cuts off. The outline is the signal before clipping.');
- const zs=mk('div','zs'); [400,800,1600,3200].forEach(m=>{const b=mk('button','b',m>=1000?(m/1000)+' s':m+' ms');b.type='button';b.onclick=()=>{st.ms=m;zs.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===b));};if(m===st.ms)b.classList.add('on');b.setAttribute('data-tip','Time window shown in the display.');zs.appendChild(b);});
+ const zs=mk('div','zs'); const TL=opts.narrow?[[800,'800 ms'],[1600,'1.6 s'],[3200,'3.2 s'],[6400,'6.4 s']]:[[400,'400 ms'],[800,'800 ms'],[1600,'1.6 s'],[3200,'3.2 s'],[6400,'6.4 s'],[12800,'12.8 s']], SL=opts.narrow?[[4,'1 bar'],[8,'2 bars'],[16,'4 bars']]:[[1,'1 beat'],[4,'1 bar'],[8,'2 bars'],[16,'4 bars'],[32,'8 bars']];
+ const sb=mk('button','b','Sync'); sb.type='button'; sb.setAttribute('data-tip','Sync ties the window length to the host tempo (beats and bars) and draws the beat grid. Off shows a window in time. Longer windows scroll slower.'); zs.appendChild(sb);
+ const bt=[]; const mkBtns=()=>{ bt.forEach(b=>b.remove()); bt.length=0; (st.sync?SL:TL).forEach(([v,l])=>{const b=mk('button','b',l);b.type='button';b.classList.toggle('on',st.sync?v===st.beats:v===st.ms);b.setAttribute('data-tip',st.sync?'Window length in beats at the host tempo.':'Time window shown in the display. Longer windows scroll slower.');b.onclick=()=>{if(st.sync)st.beats=v;else st.ms=v;mkBtns();};zs.appendChild(b);bt.push(b);}); sb.classList.toggle('on',st.sync); };
+ sb.onclick=()=>{st.sync=!st.sync; if(st.sync&&!SL.some(x=>x[0]===st.beats))st.beats=SL[1][0]; if(!st.sync&&!TL.some(x=>x[0]===st.ms))st.ms=3200; mkBtns();}; mkBtns();
  return {el:w,zs,draw};
 }
 
@@ -832,7 +896,7 @@ const stack=(...els)=>{const g=mk('div','segw');g.style.gap='6px';els.forEach(e=
 /* ===== Mockup 1: Scope (Look A) ===== */
 function build1(win,bd){
  const L=mk('div','col'); L.style.flex='1';
- const sc=scopeDisplay(win,{ms:1600}); const p1=panel('What gets clipped',sc.zs); p1.style.flex='1 1 0'; p1.appendChild(sc.el); win.draws.push(sc.draw);
+ const sc=scopeDisplay(win,{ms:3200}); const p1=panel('What gets clipped',sc.zs); p1.style.flex='1 1 0'; p1.appendChild(sc.el); win.draws.push(sc.draw);
  const c=mk('div','pnl'); c.style.flex='none'; const ctl=mk('div','ctl'); ctl.style.justifyContent='space-between';
  ctl.appendChild(grp(knob('inDb'),knob('outDb'))); ctl.appendChild(grp(knob('ceil'),knob('knee'))); ctl.appendChild(grp(knob('dry'),knob('wet'))); ctl.appendChild(grp(stack(shapeSeg(),osSeg()))); c.appendChild(ctl);
  const sp=spectrumDisplay(win); const p3=panel('What was cut, by frequency'); p3.style.height='104px'; p3.style.flex='none'; p3.appendChild(sp.el); win.draws.push(sp.draw);
@@ -852,7 +916,7 @@ function build2(win,bd){
  c.appendChild(r1);c.appendChild(r2);c.appendChild(r3);
  A.appendChild(p1);A.appendChild(c);
  const B=mk('div','col'); B.style.cssText='width:346px;flex:none';
- const sc=scopeDisplay(win,{ms:200}); const p2=panel('Scope',sc.zs); p2.style.flex='1.15 1 0'; p2.appendChild(sc.el); win.draws.push(sc.draw);
+ const sc=scopeDisplay(win,{ms:3200,narrow:true}); const p2=panel('Scope',sc.zs); p2.style.flex='1.15 1 0'; p2.appendChild(sc.el); win.draws.push(sc.draw);
  const sp=spectrumDisplay(win); const p3=panel('What was cut, by frequency'); p3.style.flex='1 1 0'; p3.appendChild(sp.el); win.draws.push(sp.draw);
  const p4=panel('Result'); p4.style.height='126px'; p4.style.flex='none'; const rr=mk('div','row'); rr.style.cssText='flex:1;align-items:center'; const bg=bigGain(); bg.style.flex='none'; bg.style.width='130px'; rr.appendChild(bg); const ch=chips(); ch.style.flex='1'; rr.appendChild(ch); p4.appendChild(rr);
  B.appendChild(p2);B.appendChild(p3);B.appendChild(p4);
@@ -873,6 +937,17 @@ function build3(win,bd){
  const sp=spectrumDisplay(win); const ps=panel('What was cut, by frequency'); ps.style.flex='1'; ps.appendChild(sp.el); win.draws.push(sp.draw);
  row.appendChild(pn);row.appendChild(ps);
  L.appendChild(p1);L.appendChild(c);L.appendChild(row); bd.appendChild(L); bd.appendChild(metersPanel(win));
+}
+
+/* ===== one window, three views (chosen in Settings) ===== */
+function buildViews(win,bd){
+ win.views={};
+ [['scope',build1],['curve',build2],['loop',build3]].forEach(([k,fn])=>{
+  const c=mk('div',''); c.style.cssText='flex:1;display:flex;gap:8px;min-width:0;min-height:0'; bd.appendChild(c);
+  win.draws=[]; fn(win,c); win.views[k]={el:c,draws:win.draws};
+ });
+ win.setView=k=>{win.view=k; for(const x in win.views) win.views[x].el.style.display=x===k?'flex':'none'; win.draws=win.views[k].draws; win.hideTip&&win.hideTip();};
+ win.setView('scope');
 }
 
 /* ===== logos ===== */
@@ -915,7 +990,7 @@ const LOGOS=[
 ];
 function wordmark(svg){return `<div class="wm">${svg}<div><b class="nm">${NAME}</b><small>Studio 87</small></div></div>`;}
 function buildLogos(pg){
- pg.appendChild(mk('p','cap','Three logo ideas. They use the suite palette and work on dark, navy and light backgrounds. The name below follows the name you pick on the Names tab.'));
+ pg.appendChild(mk('p','cap','Three logo ideas, Claw Swipe is the chosen one and is used in the plugin. The name follows the Names tab.'));
  const g=mk('div','grid3');
  LOGOS.forEach(L=>{
   const c=mk('div','card');
@@ -925,7 +1000,7 @@ function buildLogos(pg){
   g.appendChild(c);
  });
  pg.appendChild(g);
- const n=mk('div','card'); n.style.marginTop='12px'; n.innerHTML=`<h3>In the plugin window</h3><p>Every window also keeps the suite's pink cat head next to the name, as in the headers above. The mark you choose here becomes the installer icon and the repo picture.</p><div class="lbg nv">${catHead(40)}<div class="wm"><div><b class="nm">${NAME}</b><small>Studio 87</small></div></div></div>`;
+ const n=mk('div','card'); n.style.marginTop='12px'; n.innerHTML=`<h3>In the plugin window</h3><p>The chosen mark, Claw Swipe, sits next to the name in the plugin header. It also becomes the installer icon and the repo picture.</p><div class="lbg nv">${logo2(44)}<div class="wm"><div><b class="nm">${NAME}</b><small>Studio 87</small></div></div></div>`;
  pg.appendChild(n);
 }
 
@@ -958,15 +1033,13 @@ function buildNames(pg){
 }
 
 /* ===== page, rig and loop ===== */
-const PAGES={m1:{t:'1 Scope',cap:'Mockup 1, Scope. A scrolling waveform where the cut-off peaks glow pink, with the controls right under it. Drag the pink ceiling line in the display.'},
- m2:{t:'2 Curve',cap:'Mockup 2, Curve. A transfer curve you can grab: drag the pink handle for Ceiling and the yellow handle for In and Knee. The knobs follow.'},
- m3:{t:'3 Loop',cap:'Mockup 3, Loop. The whole loop at a glance with a cut depth strip, and sliders instead of knobs.'},
+const PAGES={main:{t:'Plugin',cap:'Clipper Claw. Open Settings (top right) to switch the view (Scope, Curve, Loop) and the colour scheme. All views control the same plugin.'},
  logos:{t:'Logos'},names:{t:'Names'}};
-let ACTIVE='m1';
+let ACTIVE='main';
 function show(id){
  ACTIVE=id; document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+id));
  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
- document.getElementById('rig').style.display=(id==='logos'||id==='names')?'none':'flex';
+ document.getElementById('rig').style.display=(id!=='main')?'none':'flex';
  WINS.forEach(w=>w.hideTip&&w.hideTip());
 }
 function initRig(){
@@ -1007,12 +1080,10 @@ function init(){
  recompute();
  const root=document.getElementById('pgs');
  const mkPage=id=>{const p=mk('section','pg');p.id='pg-'+id;root.appendChild(p);return p;};
- [['m1','B',build1],['m2','B',build2],['m3','C',build3]].forEach(([id,look,fn])=>{
-  const p=mkPage(id); p.appendChild(mk('p','cap',PAGES[id].cap)); const w=buildWindow(id,look,fn); p.appendChild(w.wrap);
- });
+ {const p=mkPage('main'); p.appendChild(mk('p','cap',PAGES.main.cap)); const w=buildWindow('main','B',buildViews); p.appendChild(w.wrap);}
  buildLogos(mkPage('logos')); buildNames(mkPage('names'));
  const nav=document.getElementById('nav'); Object.keys(PAGES).forEach(id=>{const b=mk('button','tabbtn',PAGES[id].t);b.type='button';b.dataset.id=id;b.onclick=()=>show(id);nav.appendChild(b);});
- setName(NAME); loadPreset(0); initRig(); show('m1'); requestAnimationFrame(frame);
+ setName(NAME); loadPreset(0); statsChanged(); initRig(); show('main'); try{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo2(64).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));document.head.appendChild(l);}catch(e){} requestAnimationFrame(frame);
 }
 init();
 

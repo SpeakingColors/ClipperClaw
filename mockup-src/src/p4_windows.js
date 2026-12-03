@@ -45,7 +45,7 @@ const stack=(...els)=>{const g=mk('div','segw');g.style.gap='6px';els.forEach(e=
 /* ===== Mockup 1: Scope (Look A) ===== */
 function build1(win,bd){
  const L=mk('div','col'); L.style.flex='1';
- const sc=scopeDisplay(win,{ms:1600}); const p1=panel('What gets clipped',sc.zs); p1.style.flex='1 1 0'; p1.appendChild(sc.el); win.draws.push(sc.draw);
+ const sc=scopeDisplay(win,{ms:3200}); const p1=panel('What gets clipped',sc.zs); p1.style.flex='1 1 0'; p1.appendChild(sc.el); win.draws.push(sc.draw);
  const c=mk('div','pnl'); c.style.flex='none'; const ctl=mk('div','ctl'); ctl.style.justifyContent='space-between';
  ctl.appendChild(grp(knob('inDb'),knob('outDb'))); ctl.appendChild(grp(knob('ceil'),knob('knee'))); ctl.appendChild(grp(knob('dry'),knob('wet'))); ctl.appendChild(grp(stack(shapeSeg(),osSeg()))); c.appendChild(ctl);
  const sp=spectrumDisplay(win); const p3=panel('What was cut, by frequency'); p3.style.height='104px'; p3.style.flex='none'; p3.appendChild(sp.el); win.draws.push(sp.draw);
@@ -65,7 +65,7 @@ function build2(win,bd){
  c.appendChild(r1);c.appendChild(r2);c.appendChild(r3);
  A.appendChild(p1);A.appendChild(c);
  const B=mk('div','col'); B.style.cssText='width:346px;flex:none';
- const sc=scopeDisplay(win,{ms:200}); const p2=panel('Scope',sc.zs); p2.style.flex='1.15 1 0'; p2.appendChild(sc.el); win.draws.push(sc.draw);
+ const sc=scopeDisplay(win,{ms:3200,narrow:true}); const p2=panel('Scope',sc.zs); p2.style.flex='1.15 1 0'; p2.appendChild(sc.el); win.draws.push(sc.draw);
  const sp=spectrumDisplay(win); const p3=panel('What was cut, by frequency'); p3.style.flex='1 1 0'; p3.appendChild(sp.el); win.draws.push(sp.draw);
  const p4=panel('Result'); p4.style.height='126px'; p4.style.flex='none'; const rr=mk('div','row'); rr.style.cssText='flex:1;align-items:center'; const bg=bigGain(); bg.style.flex='none'; bg.style.width='130px'; rr.appendChild(bg); const ch=chips(); ch.style.flex='1'; rr.appendChild(ch); p4.appendChild(rr);
  B.appendChild(p2);B.appendChild(p3);B.appendChild(p4);
@@ -86,4 +86,15 @@ function build3(win,bd){
  const sp=spectrumDisplay(win); const ps=panel('What was cut, by frequency'); ps.style.flex='1'; ps.appendChild(sp.el); win.draws.push(sp.draw);
  row.appendChild(pn);row.appendChild(ps);
  L.appendChild(p1);L.appendChild(c);L.appendChild(row); bd.appendChild(L); bd.appendChild(metersPanel(win));
+}
+
+/* ===== one window, three views (chosen in Settings) ===== */
+function buildViews(win,bd){
+ win.views={};
+ [['scope',build1],['curve',build2],['loop',build3]].forEach(([k,fn])=>{
+  const c=mk('div',''); c.style.cssText='flex:1;display:flex;gap:8px;min-width:0;min-height:0'; bd.appendChild(c);
+  win.draws=[]; fn(win,c); win.views[k]={el:c,draws:win.draws};
+ });
+ win.setView=k=>{win.view=k; for(const x in win.views) win.views[x].el.style.display=x===k?'flex':'none'; win.draws=win.views[k].draws; win.hideTip&&win.hideTip();};
+ win.setView('scope');
 }

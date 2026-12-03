@@ -38,7 +38,7 @@ const LOGOS=[
 ];
 function wordmark(svg){return `<div class="wm">${svg}<div><b class="nm">${NAME}</b><small>Studio 87</small></div></div>`;}
 function buildLogos(pg){
- pg.appendChild(mk('p','cap','Three logo ideas. They use the suite palette and work on dark, navy and light backgrounds. The name below follows the name you pick on the Names tab.'));
+ pg.appendChild(mk('p','cap','Three logo ideas, Claw Swipe is the chosen one and is used in the plugin. The name follows the Names tab.'));
  const g=mk('div','grid3');
  LOGOS.forEach(L=>{
   const c=mk('div','card');
@@ -48,7 +48,7 @@ function buildLogos(pg){
   g.appendChild(c);
  });
  pg.appendChild(g);
- const n=mk('div','card'); n.style.marginTop='12px'; n.innerHTML=`<h3>In the plugin window</h3><p>Every window also keeps the suite's pink cat head next to the name, as in the headers above. The mark you choose here becomes the installer icon and the repo picture.</p><div class="lbg nv">${catHead(40)}<div class="wm"><div><b class="nm">${NAME}</b><small>Studio 87</small></div></div></div>`;
+ const n=mk('div','card'); n.style.marginTop='12px'; n.innerHTML=`<h3>In the plugin window</h3><p>The chosen mark, Claw Swipe, sits next to the name in the plugin header. It also becomes the installer icon and the repo picture.</p><div class="lbg nv">${logo2(44)}<div class="wm"><div><b class="nm">${NAME}</b><small>Studio 87</small></div></div></div>`;
  pg.appendChild(n);
 }
 
@@ -81,15 +81,13 @@ function buildNames(pg){
 }
 
 /* ===== page, rig and loop ===== */
-const PAGES={m1:{t:'1 Scope',cap:'Mockup 1, Scope. A scrolling waveform where the cut-off peaks glow pink, with the controls right under it. Drag the pink ceiling line in the display.'},
- m2:{t:'2 Curve',cap:'Mockup 2, Curve. A transfer curve you can grab: drag the pink handle for Ceiling and the yellow handle for In and Knee. The knobs follow.'},
- m3:{t:'3 Loop',cap:'Mockup 3, Loop. The whole loop at a glance with a cut depth strip, and sliders instead of knobs.'},
+const PAGES={main:{t:'Plugin',cap:'Clipper Claw. Open Settings (top right) to switch the view (Scope, Curve, Loop) and the colour scheme. All views control the same plugin.'},
  logos:{t:'Logos'},names:{t:'Names'}};
-let ACTIVE='m1';
+let ACTIVE='main';
 function show(id){
  ACTIVE=id; document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+id));
  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
- document.getElementById('rig').style.display=(id==='logos'||id==='names')?'none':'flex';
+ document.getElementById('rig').style.display=(id!=='main')?'none':'flex';
  WINS.forEach(w=>w.hideTip&&w.hideTip());
 }
 function initRig(){
@@ -130,11 +128,9 @@ function init(){
  recompute();
  const root=document.getElementById('pgs');
  const mkPage=id=>{const p=mk('section','pg');p.id='pg-'+id;root.appendChild(p);return p;};
- [['m1','B',build1],['m2','B',build2],['m3','C',build3]].forEach(([id,look,fn])=>{
-  const p=mkPage(id); p.appendChild(mk('p','cap',PAGES[id].cap)); const w=buildWindow(id,look,fn); p.appendChild(w.wrap);
- });
+ {const p=mkPage('main'); p.appendChild(mk('p','cap',PAGES.main.cap)); const w=buildWindow('main','B',buildViews); p.appendChild(w.wrap);}
  buildLogos(mkPage('logos')); buildNames(mkPage('names'));
  const nav=document.getElementById('nav'); Object.keys(PAGES).forEach(id=>{const b=mk('button','tabbtn',PAGES[id].t);b.type='button';b.dataset.id=id;b.onclick=()=>show(id);nav.appendChild(b);});
- setName(NAME); loadPreset(0); initRig(); show('m1'); requestAnimationFrame(frame);
+ setName(NAME); loadPreset(0); statsChanged(); initRig(); show('main'); try{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo2(64).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));document.head.appendChild(l);}catch(e){} requestAnimationFrame(frame);
 }
 init();

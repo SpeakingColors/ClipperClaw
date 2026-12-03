@@ -7,15 +7,16 @@ Free and open source clipper plugin for Linux, Windows and macOS (VST3, planned)
 **Status: design mockup only. There is no plugin yet.** The approved mockup is the plugin to be built, see ROADMAP.md.
 
 ## What the design does
-- Scope shows the signal, with the cut-off peaks glowing pink and a draggable ceiling line.
+- Scope shows the signal, with the cut-off peaks glowing pink and a draggable ceiling line. Windows from 400 ms to 12.8 s, or Sync to the host tempo (1 beat to 8 bars) with a beat grid, so it can run as slow as you like.
 - Spectrum of what was cut, so you see when a kick is being flattened.
 - Controls: In, Out, Ceiling, Knee, Dry, Wet, shape (Hard, Smooth, Warm), oversampling (Off, 2x, 4x, 8x).
 - Auto loudness buttons (Gentle, Medium, Loud), Bypass and level-matched Match for a fair A/B.
 - Readouts: Clipped %, Peak cut, RMS change, Crest. dB scales on every meter.
-- Three looks in Settings: Neon Navy, Purple Soda Pop (default), PurrOne Charcoal.
+- Settings: three views of the same plugin (Scope, Curve, Loop) and three looks (Neon Navy, Purple Soda Pop as default, PurrOne Charcoal).
+- Clean and transparent by default (Smooth shape, ADAA plus oversampling). Colour is optional: the Warm shape.
 
 ## Try the mockup
-Open `docs/mockups/ClipperClaw-mockups.html` in a browser. Press Play in the preview rig and turn the knobs. The sound is a browser preview, not the final DSP. Source is in `mockup-src/`; rebuild with `python3 mockup-src/build.py`.
+Open `docs/mockups/ClipperClaw-mockups.html` in a browser. Press Play in the preview rig and turn the knobs. The sound is a browser preview of the planned DSP (see docs/DSP-SPEC.md), not the final plugin. Source is in `mockup-src/`; rebuild with `python3 mockup-src/build.py`.
 
 ## Logo
 `docs/logo/claw-swipe.svg`

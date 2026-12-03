@@ -1,6 +1,6 @@
 'use strict';
 /* ===== basics ===== */
-const FS=44100;
+const FS=44100, BPM=150;
 const dB2l=d=>Math.pow(10,d/20), l2dB=x=>20*Math.log10(Math.max(Math.abs(x),1e-9)), clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 function mk(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 const OSN=[1,2,4,8];
@@ -52,12 +52,55 @@ function clipSample(x,c,T,w,sh){
  if(sh===1){const a=x<0?-x:x; if(a<=T) return x; const y=T+w*Math.tanh((a-T)/w); return x<0?-y:y;}
  return c*Math.tanh(x/c);
 }
+function lncosh(z){z=z<0?-z:z;return z+Math.log1p(Math.exp(-2*z))-0.6931471805599453;}
+function clipF(x,c,T,w,sh){ /* antiderivative of clipSample, even */
+ const a=x<0?-x:x;
+ if(sh===0||(sh===1&&w<1e-6)) return a<=c?a*a*0.5:c*c*0.5+c*(a-c);
+ if(sh===1){ if(a<=T) return a*a*0.5; return T*T*0.5+T*(a-T)+w*w*lncosh((a-T)/w); }
+ return c*c*lncosh(a/c);
+}
+/* first order ADAA: no hard corner edges, much less aliasing */
+function clipA(x,xp,c,T,w,sh){
+ const d=x-xp; if(d>1e-5||d<-1e-5) return (clipF(x,c,T,w,sh)-clipF(xp,c,T,w,sh))/d;
+ return clipSample((x+xp)*0.5,c,T,w,sh);
+}
+/* oversampled clip path: Kaiser sinc up, ADAA clip at the fast rate, Kaiser FIR down.
+   Every path has the same latency LAT (base samples) so switching 1x/2x/4x/8x never moves the sound in time. */
+const UP=12, DN=9, LAT=UP+DN, KERN={}, IKERN={};
+function bessel0(x){let s=1,t=1;for(let k=1;k<30;k++){t*=(x/(2*k))*(x/(2*k));s+=t;}return s;}
+function kaiser(r,beta,b0){return bessel0(beta*Math.sqrt(Math.max(0,1-r*r)))/b0;}
+function kernel(os){
+ if(KERN[os]) return KERN[os]; const c=DN*os+os-1, M=2*c+1, h=new Float64Array(M);
+ if(os===1){h[c]=1;} else { const fc=0.5/os, b0=bessel0(7); let sum=0;
+  for(let m=0;m<M;m++){const d=m-c, s=d===0?2*fc:Math.sin(2*Math.PI*fc*d)/(Math.PI*d); h[m]=s*kaiser(d/c,7,b0); sum+=h[m];}
+  for(let m=0;m<M;m++) h[m]/=sum; }
+ return KERN[os]=h;
+}
+function ikernel(os){
+ if(IKERN[os]) return IKERN[os]; const out=[], b0=bessel0(8);
+ for(let j=0;j<os;j++){ const fr=j/os, h=new Float64Array(2*UP); let sum=0;
+  if(j===0){h[UP-1]=1;} else { for(let m=0;m<2*UP;m++){const d=fr-(m-(UP-1)), s=Math.sin(Math.PI*d)/(Math.PI*d); h[m]=s*kaiser(d/UP,8,b0); sum+=h[m];} for(let m=0;m<2*UP;m++) h[m]/=sum; }
+  out.push(h); }
+ return IKERN[os]=out;
+}
+class ClipPath{
+ constructor(os,sh){this.os=os;this.sh=sh;this.h=kernel(os);this.ik=ikernel(os);this.M=this.h.length;this.hist=new Float64Array(this.M);this.i=0;this.sp=0;this.xh=new Float64Array(2*UP);this.xi=0;}
+ step(x,c,T,w){
+  const os=this.os, sh=this.sh, M=this.M, hist=this.hist, xh=this.xh, U2=2*UP; let i=this.i, sp=this.sp;
+  xh[this.xi]=x; this.xi=(this.xi+1)%U2; const x0=this.xi;
+  for(let j=0;j<os;j++){
+   const kk=this.ik[j]; let v=0, q=x0; for(let m=0;m<U2;m++){v+=kk[m]*xh[q]; q++; if(q>=U2)q=0;}
+   hist[i]=clipA(v,sp,c,T,w,sh); sp=v; i++; if(i>=M)i=0;
+  }
+  this.i=i; this.sp=sp; const h=this.h; let acc=0, k=i; for(let m=0;m<M;m++){k--; if(k<0)k=M-1; acc+=h[m]*hist[k];} return acc;
+ }
+}
 function renderClip(inp,D,pre,shp,out){
- const n=inp.length, os=D.os; let prev=inp[n-1]*D.g;
+ const n=inp.length, path=new ClipPath(D.os,D.sh), wu=Math.min(n-2,4*LAT+8);
+ for(let i=n-wu;i<n;i++) path.step(inp[i]*D.g,D.c,D.T,D.w);
  for(let i=0;i<n;i++){
-  const x=inp[i]*D.g; pre[i]=x;
-  let acc=0; for(let j=1;j<=os;j++) acc+=clipSample(prev+(x-prev)*j/os,D.c,D.T,D.w,D.sh);
-  const s=acc/os; shp[i]=s; out[i]=(inp[i]*D.dry+s*D.wet)*D.trim; prev=x;
+  const x=inp[i]*D.g, d=inp[(i-LAT+n)%n]; pre[i]=d*D.g;
+  const s=path.step(x,D.c,D.T,D.w); shp[i]=s; out[i]=(d*D.dry+s*D.wet)*D.trim;
  }
 }
 function calcStats(inp,pre,shp,out,D){
@@ -104,8 +147,8 @@ const eng={ctx:null,node:null,gain:null,playing:false,rep:null,pos:0,prev:0,rate
   try{
    const AC=window.AudioContext||window.webkitAudioContext;
    try{this.ctx=new AC({sampleRate:FS});}catch(e){this.ctx=new AC();}
-   this.rate=FS/this.ctx.sampleRate; this.a=1-Math.exp(-1/(0.01*this.ctx.sampleRate));
-   this.s=Object.assign({},this.t);
+   this.rate=FS/this.ctx.sampleRate; this.a=1-Math.exp(-1/(0.01*this.ctx.sampleRate)); this.fstep=1/(0.012*this.ctx.sampleRate);
+   this.s=Object.assign({},this.t); this.s.cs=this.t.sh; this.s.co=this.t.os; this.s.f=1; this.s.cur=new ClipPath(this.t.os,this.t.sh); this.s.old=null; this.xr=new Float64Array(64); this.ri=0;
    this.node=this.ctx.createScriptProcessor(2048,1,1);
    this.gain=this.ctx.createGain(); this.gain.gain.value=this.vol;
    this.node.onaudioprocess=e=>this.proc(e);
@@ -127,9 +170,16 @@ const eng={ctx:null,node:null,gain:null,playing:false,rep:null,pos:0,prev:0,rate
   for(let i=0;i<n;i++){
    s.g+=(t.g-s.g)*a; s.c+=(t.c-s.c)*a; s.T+=(t.T-s.T)*a; s.w+=(t.w-s.w)*a; s.dry+=(t.dry-s.dry)*a; s.wet+=(t.wet-s.wet)*a; s.trim+=(t.trim-s.trim)*a; s.mg+=(t.mg-s.mg)*a; s.byp+=(t.byp-s.byp)*a;
    const i0=pos|0, f=pos-i0, i1=i0+1>=N?0:i0+1, xin=L[i0]*(1-f)+L[i1]*f, x=xin*s.g;
-   let acc=0; const os=t.os; for(let j=1;j<=os;j++) acc+=clipSample(prev+(x-prev)*j/os,s.c,s.T,s.w,t.sh);
-   const sh=acc/os, y=((xin*s.dry+sh*s.wet)*s.trim)*(1-s.byp)+xin*s.mg*s.byp;
-   out[i]=y>1?1:(y<-1?-1:y); prev=x; pos+=r; if(pos>=N) pos-=N;
+   let pd=pos-LAT*r; if(pd<0)pd+=N; const d0=pd|0, df=pd-d0, d1=d0+1>=N?0:d0+1, xd=L[d0]*(1-df)+L[d1]*df;
+   if(s.f>=1&&(s.cs!==t.sh||s.co!==t.os)){
+    s.old=s.cur; const np=new ClipPath(t.os,t.sh); const xr=this.xr; let q=this.ri;
+    for(let k=63;k>=1;k--){np.step(xr[(q-k+64)&63],s.c,s.T,s.w);} s.cur=np; s.cs=t.sh; s.co=t.os; s.f=0;
+   }
+   let sh=s.cur.step(x,s.c,s.T,s.w);
+   if(s.f<1){ const o=s.old.step(x,s.c,s.T,s.w); s.f+=this.fstep; if(s.f>=1){s.f=1;s.old=null;} const q=s.f*s.f*(3-2*s.f); sh=o+(sh-o)*q; }
+   this.xr[this.ri]=x; this.ri=(this.ri+1)&63;
+   const y=((xd*s.dry+sh*s.wet)*s.trim)*(1-s.byp)+xd*s.mg*s.byp;
+   const ay=y<0?-y:y; out[i]=ay>0.98?(y<0?-1:1)*(0.98+0.02*Math.tanh((ay-0.98)/0.02)):y; prev=x; pos+=r; if(pos>=N) pos-=N;
   }
   this.pos=pos; this.prev=prev;
  },

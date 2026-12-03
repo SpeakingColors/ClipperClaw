@@ -43,13 +43,13 @@ function closeDlg(win){ if(win.dlg){win.dlg.remove();win.dlg=null;} }
 
 /* ===== presets ===== */
 const FACT=[
- {n:'Kick Tamer',p:{inDb:6,outDb:0,ceil:-2,knee:15,shape:1,os:1,dry:0,wet:100}},
- {n:'Clean Peaks',p:{inDb:3,outDb:0,ceil:-1,knee:30,shape:1,os:1,dry:0,wet:100}},
- {n:'Gentle Glue',p:{inDb:2,outDb:0,ceil:-0.5,knee:70,shape:1,os:1,dry:0,wet:100}},
+ {n:'Kick Tamer',p:{inDb:6,outDb:0,ceil:-2,knee:15,shape:1,os:2,dry:0,wet:100}},
+ {n:'Clean Peaks',p:{inDb:3,outDb:0,ceil:-1,knee:30,shape:1,os:2,dry:0,wet:100}},
+ {n:'Gentle Glue',p:{inDb:2,outDb:0,ceil:-0.5,knee:70,shape:1,os:2,dry:0,wet:100}},
  {n:'Hardstyle Loud',p:{inDb:9,outDb:0,ceil:-0.3,knee:25,shape:1,os:2,dry:0,wet:100}},
- {n:'Warm Push',p:{inDb:5,outDb:0,ceil:-1.5,knee:50,shape:2,os:1,dry:0,wet:100}},
- {n:'Parallel Crunch',p:{inDb:12,outDb:0,ceil:-3,knee:0,shape:0,os:1,dry:50,wet:50}},
- {n:'Init',p:{inDb:0,outDb:0,ceil:0,knee:0,shape:0,os:0,dry:0,wet:100}}
+ {n:'Warm Push',p:{inDb:5,outDb:0,ceil:-1.5,knee:50,shape:2,os:2,dry:0,wet:100}},
+ {n:'Parallel Crunch',p:{inDb:12,outDb:0,ceil:-3,knee:0,shape:0,os:2,dry:50,wet:50}},
+ {n:'Init',p:{inDb:0,outDb:0,ceil:0,knee:15,shape:1,os:2,dry:0,wet:100}}
 ];
 const PS={list:FACT.map(f=>({n:f.n,p:Object.assign({},f.p),user:false})),idx:0};
 const PKEYS=['inDb','outDb','ceil','knee','shape','os','dry','wet'];
@@ -104,7 +104,7 @@ function importDlg(win){
 /* ===== header and footer ===== */
 function buildHeader(win){
  const h=mk('div','hdr');
- h.innerHTML=`<div class="brand">${catHead(30)}<div><div class="bn nm">${NAME}</div><div class="bs">Studio 87</div></div></div>
+ h.innerHTML=`<div class="brand">${logo2(34)}<div><div class="bn nm">${NAME}</div><div class="bs">Studio 87</div></div></div>
  <div class="pbar"><button class="b" data-pv="-1" data-tip="Previous preset" aria-label="Previous preset">&#8249;</button><div class="pname" data-tip="Click to open the preset list. Double click to rename." tabindex="0"></div><button class="b" data-pv="1" data-tip="Next preset" aria-label="Next preset">&#8250;</button>
  <button class="b" data-a="save" data-tip="Save your settings as a preset. You choose whether to overwrite or save as new.">Save</button><button class="b" data-a="more" data-tip="Rename, delete, export or import presets.">More</button></div>
  <div class="sp"></div>
@@ -144,23 +144,28 @@ function guideDlg(win){
  <li>Drag a knob up or down. Hold Shift for fine steps. Double click to reset. Arrow keys and mouse wheel also work.</li>
  <li>Drag the pink ceiling line or the handles on the curve and the knobs follow.</li>
  <li><span class="hl">Auto</span> finds the In level for a loudness goal at your ceiling.</li>
+ <li>The scope can run in time or synced to the host tempo (Sync). Pick a longer window to slow it down. Settings switches the view and the colour scheme.</li>
+ <li>Clipping is clean by default. <span class="hl">Warm</span> is the optional colour.</li>
  <li><span class="hl">Bypass</span> compares with the original. <span class="hl">Match</span> levels the bypassed sound so you compare tone, not volume.</li>
  <li>Click the meters to clear the clip lights. Double click a wood side to reset the window size.</li></ul>`);
 }
 function settingsDlg(win){
+ const VN={scope:'Scope',curve:'Curve',loop:'Loop'}; const vopts=Object.keys(VN).map(k=>`<option value="${k}"${win.view===k?' selected':''}>${VN[k]}</option>`).join('');
  const opts=Object.keys(LOOKS).map(k=>`<option value="${k}"${win.look===k?' selected':''}>${LOOKS[k].name}</option>`).join('');
  openDlg(win,`<h3>Settings</h3>
  <div class="setrow"><span>Info bubbles</span><button class="b ${S.tips?'on':''}" id="s1">${S.tips?'On':'Off'}</button></div>
  <div class="setrow"><span>Power saving (slower drawing)</span><button class="b ${S.power?'on':''}" id="s2">${S.power?'On':'Off'}</button></div>
  <div class="setrow"><span>Colour scheme</span><select id="s3" style="width:210px">${opts}</select></div>
- <p>Colour scheme is saved with the plugin settings, not with presets.</p>`,[{t:'Close',on:1}],b=>{
+ <div class="setrow"><span>View</span><select id="s4" style="width:210px">${vopts}</select></div>
+ <p>Colour scheme and view are saved with the plugin settings, not with presets. All views control the same plugin.</p>`,[{t:'Close',on:1}],b=>{
   b.querySelector('#s1').onclick=e=>{S.tips=!S.tips;e.target.textContent=S.tips?'On':'Off';e.target.classList.toggle('on',S.tips);};
   b.querySelector('#s2').onclick=e=>{S.power=!S.power;e.target.textContent=S.power?'On':'Off';e.target.classList.toggle('on',S.power);};
   b.querySelector('#s3').onchange=e=>applyLook(win,e.target.value);
+  b.querySelector('#s4').onchange=e=>win.setView(e.target.value);
  });
 }
 function aboutDlg(win){
- openDlg(win,`<h3>About &amp; Support</h3><ul>
+ openDlg(win,`<h3>About &amp; Support</h3><div style="display:flex;justify-content:center;margin:4px 0">${logo2(64)}</div><ul>
  <li><span class="nm hl">${NAME}</span> by Studio 87, version 0.1 (design mockup).</li>
  <li>Free and open source, licence AGPL-3.0-or-later. Collects nothing and makes no network calls.</li>
  <li>Your presets live in your user data folder under Studio 87, in a folder named after the plugin. Uninstalling keeps them unless you choose to delete them.</li>
@@ -168,8 +173,9 @@ function aboutDlg(win){
  <p><a href="https://ko-fi.com/studio87" target="_blank" rel="noopener">ko-fi.com/studio87</a></p>`);
 }
 function buildFooter(win){
- const f=mk('div','ftr'); f.innerHTML=`<span>Studio 87 · <span class="nm">${NAME}</span> v0.1 design mockup</span><span><button class="b" data-tip="Cycles the window size: 75%, 100%, 125%, 150%. Drag any edge or corner to resize. Double click a wood side to reset.">100%</button> <span class="sz"></span></span>`;
- win.zoomBtn=f.querySelector('button'); win.sizeRO=f.querySelector('.sz');
+ const f=mk('div','ftr'); f.style.justifyContent='flex-end';
+ f.innerHTML=`<button class="b" data-tip="Cycles the window size: 75%, 100%, 125%, 150%. Drag any edge or corner to resize. Double click a wood side to reset.">100%</button>`;
+ win.zoomBtn=f.querySelector('button'); win.sizeRO={};
  return f;
 }
 
@@ -215,7 +221,7 @@ function seg(key,labels,title,tip){
 function toggle(key,label,tip){
  const b=mk('button','b',label); b.type='button'; b.setAttribute('data-tip',tip); b.onclick=()=>setP(key,P[key]?0:1,true); bind(key,v=>{b.classList.toggle('on',!!v);}); return b;
 }
-const SHAPE_TIP='Hard cuts flat at the ceiling. Smooth rounds the corner using Knee. Warm bends the whole signal gently, like soft saturation.';
+const SHAPE_TIP='Smooth (default) is clean and transparent: it rounds the corner using Knee. Hard cuts flat at the ceiling. Warm is the colour option: it bends the whole signal like soft saturation, so it changes the tone.';
 const OS_TIP='Oversampling runs the clipper at a higher rate to reduce harsh digital buzz. Higher costs more CPU.';
 const shapeSeg=()=>seg('shape',['Hard','Smooth','Warm'],'Shape',SHAPE_TIP);
 const osSeg=()=>seg('os',['Off','2x','4x','8x'],'Oversample',OS_TIP);
