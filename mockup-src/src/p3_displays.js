@@ -21,7 +21,7 @@ const MONO="10px 'JetBrains Mono',monospace";
 
 /* ===== scope: what gets clipped ===== */
 function scopeDisplay(win,opts){
- const [w,cv]=cvw(); const st={ms:opts.ms||3200,ym:1.1,sync:false,beats:8};
+ const [w,cv]=cvw(); const st={ms:opts.ms||3200,ym:null,sync:false,beats:8};
  const draw=()=>{
   const g=fit(cv); if(!g) return; const W=cv.clientWidth,H=cv.clientHeight,T=win.T,N=SRC.length;
   g.fillStyle=T.dsp; g.fillRect(0,0,W,H);
@@ -33,11 +33,11 @@ function scopeDisplay(win,opts){
    for(let j=a;j<b;j++){const idx=((j%N)+N)%N,pv=PRE[idx],sv=SHP[idx]; if(pv>p1)p1=pv; if(pv<p0)p0=pv; if(sv>s1)s1=sv; if(sv<s0v)s0v=sv;}
    pM[i]=p1;pm[i]=p0;sM[i]=s1;sm[i]=s0v; const m=Math.max(p1,-p0); if(m>pk)pk=m;
   }
-  st.ym+=(Math.max(1.05,pk*1.07)-st.ym)*0.06; const ym=st.ym, hh=H/2-6, Y=v=>H/2-v/ym*hh;
+  {const tg=Math.max(1.05,pk*1.07); st.ym=st.ym==null?tg:st.ym+(tg-st.ym)*0.06;} const ym=st.ym, hh=H/2-6, Y=v=>H/2-v/ym*hh;
   g.font=MONO; g.textBaseline='middle';
   let lastLy=-99;
-  for(const db of [12,6,3,0,-3,-6,-12,-24,-36]){
-   const a=dB2l(db); if(a>ym*0.98) continue; const showLbl=Math.abs(Y(a)-lastLy)>=11; if(showLbl) lastLy=Y(a);
+  for(const db of [12,6,3,0,-3,-6,-12,-18]){
+   const a=dB2l(db); if(a>ym*0.98) continue; const showLbl=Math.abs(Y(a)-lastLy)>=18; if(showLbl) lastLy=Y(a);
    g.strokeStyle=db===0?'#ffffff55':'#ffffff18'; g.lineWidth=1; g.beginPath(); g.moveTo(pl,Y(a)+.5);g.lineTo(pr,Y(a)+.5);g.moveTo(pl,Y(-a)+.5);g.lineTo(pr,Y(-a)+.5);g.stroke();
    g.fillStyle=T.cap; g.textAlign='right'; g.fillText((db>0?'+':'')+db,pl-4,Y(a));
   }
@@ -55,12 +55,12 @@ function scopeDisplay(win,opts){
   g.fillStyle=T.out; g.globalAlpha=.9; for(let i=0;i<cw;i++){ const a=Y(sM[i]),b=Y(sm[i]); g.fillRect(pl+i,a,1,Math.max(1,b-a)); } g.globalAlpha=1;
   // ceiling
   const c=D.c; g.setLineDash([5,4]); g.strokeStyle=T.clip; g.lineWidth=1.4; g.beginPath(); g.moveTo(pl,Y(c));g.lineTo(pr,Y(c));g.moveTo(pl,Y(-c));g.lineTo(pr,Y(-c));g.stroke(); g.setLineDash([]);
-  g.fillStyle=T.clip; g.textAlign='right'; g.fillText('Ceiling '+P.ceil.toFixed(1)+' dB',pr-4,Math.max(9,Y(c)-7));
+  {const tx='Ceiling '+P.ceil.toFixed(1)+' dB', tw=g.measureText(tx).width+8, ty=Math.max(10,Y(c)-8); g.fillStyle=T.dsp; g.globalAlpha=.85; g.fillRect(pr-tw-2,ty-7,tw,14); g.globalAlpha=1; g.fillStyle=T.clip; g.textAlign='right'; g.fillText(tx,pr-6,ty);}
   // now
   const nx=pl+cw*0.3; g.strokeStyle=T.acc; g.lineWidth=1.2; g.beginPath(); g.moveTo(nx,0);g.lineTo(nx,H);g.stroke(); g.fillStyle=T.acc; g.textAlign='left'; g.fillText('now',nx+3,H-8);
   if(st.sync){
    const bs=60/BPM*FS; let b=Math.ceil(s0/bs); g.textAlign='left';
-   for(;b*bs<s0+span;b++){const x=pl+(b*bs-s0)/span*cw, bar=((b%4)+4)%4===0; g.strokeStyle=bar?'#ffffff55':'#ffffff22'; g.lineWidth=1; g.beginPath(); g.moveTo(x+.5,0);g.lineTo(x+.5,H-14);g.stroke(); if(bar&&cw/(st.beats/4)>60){g.fillStyle=T.cap;g.fillText('bar '+((Math.floor(b/4)%2+2)%2+1),x+3,H-8);}}
+   for(;b*bs<s0+span;b++){const x=pl+(b*bs-s0)/span*cw, bar=((b%4)+4)%4===0; g.strokeStyle=bar?'#ffffff55':'#ffffff22'; g.lineWidth=1; g.beginPath(); g.moveTo(x+.5,0);g.lineTo(x+.5,H-14);g.stroke(); if(bar&&cw/(st.beats/4)>60&&Math.abs(x-(pl+cw*0.3))>44){g.fillStyle=T.cap;g.fillText('bar '+((Math.floor(b/4)%2+2)%2+1),x+3,H-8);}}
   } else {
    g.fillStyle=T.cap; g.textAlign='center'; for(const f of [0.1,0.5,0.7,0.9]){ const tm=(f-0.3)*st.ms; g.fillText((Math.abs(tm)>=1000?(tm/1000).toFixed(1)+' s':tm.toFixed(0)+' ms'),pl+cw*f,H-8); }
   }
@@ -73,10 +73,17 @@ function scopeDisplay(win,opts){
  cv.addEventListener('pointermove',e=>{if(drag)ceilFromEvent(e);});
  cv.addEventListener('pointerup',()=>drag=false); cv.style.cursor='ns-resize';
  w.setAttribute('data-tip','Drag up or down to move the ceiling. Pink is the part the clipper cuts off. The outline is the signal before clipping.');
- const zs=mk('div','zs'); const TL=opts.narrow?[[800,'800 ms'],[1600,'1.6 s'],[3200,'3.2 s'],[6400,'6.4 s']]:[[400,'400 ms'],[800,'800 ms'],[1600,'1.6 s'],[3200,'3.2 s'],[6400,'6.4 s'],[12800,'12.8 s']], SL=opts.narrow?[[4,'1 bar'],[8,'2 bars'],[16,'4 bars']]:[[1,'1 beat'],[4,'1 bar'],[8,'2 bars'],[16,'4 bars'],[32,'8 bars']];
- const sb=mk('button','b','Sync'); sb.type='button'; sb.setAttribute('data-tip','Sync ties the window length to the host tempo (beats and bars) and draws the beat grid. Off shows a window in time. Longer windows scroll slower.'); zs.appendChild(sb);
- const bt=[]; const mkBtns=()=>{ bt.forEach(b=>b.remove()); bt.length=0; (st.sync?SL:TL).forEach(([v,l])=>{const b=mk('button','b',l);b.type='button';b.classList.toggle('on',st.sync?v===st.beats:v===st.ms);b.setAttribute('data-tip',st.sync?'Window length in beats at the host tempo.':'Time window shown in the display. Longer windows scroll slower.');b.onclick=()=>{if(st.sync)st.beats=v;else st.ms=v;mkBtns();};zs.appendChild(b);bt.push(b);}); sb.classList.toggle('on',st.sync); };
- sb.onclick=()=>{st.sync=!st.sync; if(st.sync&&!SL.some(x=>x[0]===st.beats))st.beats=SL[1][0]; if(!st.sync&&!TL.some(x=>x[0]===st.ms))st.ms=3200; mkBtns();}; mkBtns();
+ const zs=mk('div','zs'); const SL=[32,16,8,4,1], SLN={32:'8 bars',16:'4 bars',8:'2 bars',4:'1 bar',1:'1 beat'};
+ const sb=mk('button','b','Sync'); sb.type='button'; sb.setAttribute('data-tip','Sync ties the window length to the host tempo (beats and bars) and draws the beat grid. Off shows a window in time.'); zs.appendChild(sb);
+ if(!opts.narrow) zs.appendChild(mk('span','kl zl','Slow'));
+ const sl=document.createElement('input'); sl.type='range'; sl.className='zsl'; sl.min=0; sl.max=100; sl.step=1; sl.setAttribute('aria-label','Scope speed, slow to fast'); sl.setAttribute('data-tip','Scope speed. Left is slow (a long window), right is fast (a short window).'); zs.appendChild(sl);
+ if(!opts.narrow) zs.appendChild(mk('span','kl zl','Fast'));
+ const rd=mk('span','zv'); zs.appendChild(rd);
+ const MS0=12800, MS1=200, msOf=v=>MS0*Math.pow(MS1/MS0,v/100), vOf=ms=>100*Math.log(ms/MS0)/Math.log(MS1/MS0);
+ const fmt=ms=>ms>=1000?(ms/1000).toFixed(ms>=10000?0:1).replace(/\.0$/,'')+' s':Math.round(ms)+' ms';
+ const refresh=()=>{ if(st.sync){sl.max=SL.length-1; sl.value=SL.indexOf(st.beats); rd.textContent=SLN[st.beats];} else {sl.max=100; sl.value=Math.round(vOf(st.ms)); rd.textContent=fmt(st.ms);} sb.classList.toggle('on',st.sync); };
+ sl.oninput=()=>{ if(st.sync) st.beats=SL[+sl.value]; else { let m=msOf(+sl.value); m=m>3000?Math.round(m/100)*100:Math.round(m/10)*10; st.ms=m; } refresh(); };
+ sb.onclick=()=>{ st.sync=!st.sync; if(st.sync&&SL.indexOf(st.beats)<0) st.beats=8; refresh(); }; refresh();
  return {el:w,zs,draw};
 }
 

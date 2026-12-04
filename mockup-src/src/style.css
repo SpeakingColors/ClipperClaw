@@ -116,3 +116,6 @@ h2{font-size:20px;margin:0 0 4px;color:#E1CBF4;letter-spacing:.04em;text-transfo
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 
 .pt .zs .b{padding:1px 5px;font-size:12px;white-space:nowrap;min-width:0}
+
+.pt .zs{align-items:center}.zs .zl{font-size:12px;color:var(--cap)}.zs .zv{min-width:48px;text-align:right;font:12px 'JetBrains Mono',monospace;color:var(--val)}.zs .zsl{width:120px;accent-color:var(--acc);cursor:pointer}
+.zs .zv{min-width:56px;margin-left:6px}.zs .zsl{width:100px}.zs .zl{margin:0 2px}

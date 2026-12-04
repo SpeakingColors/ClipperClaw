@@ -129,8 +129,8 @@ function init(){
  const root=document.getElementById('pgs');
  const mkPage=id=>{const p=mk('section','pg');p.id='pg-'+id;root.appendChild(p);return p;};
  {const p=mkPage('main'); p.appendChild(mk('p','cap',PAGES.main.cap)); const w=buildWindow('main','B',buildViews); p.appendChild(w.wrap);}
- buildLogos(mkPage('logos')); buildNames(mkPage('names'));
- const nav=document.getElementById('nav'); Object.keys(PAGES).forEach(id=>{const b=mk('button','tabbtn',PAGES[id].t);b.type='button';b.dataset.id=id;b.onclick=()=>show(id);nav.appendChild(b);});
+ if(FULL){buildLogos(mkPage('logos')); buildNames(mkPage('names'));}
+ const nav=document.getElementById('nav'); if(!FULL){nav.style.display='none'; document.getElementById('ttl').style.display='none'; const cp=document.querySelector('#pg-main .cap'); if(cp) cp.style.display='none';} (FULL?Object.keys(PAGES):[]).forEach(id=>{const b=mk('button','tabbtn',PAGES[id].t);b.type='button';b.dataset.id=id;b.onclick=()=>show(id);nav.appendChild(b);});
  setName(NAME); loadPreset(0); statsChanged(); initRig(); show('main'); try{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo2(64).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));document.head.appendChild(l);}catch(e){} requestAnimationFrame(frame);
 }
 init();

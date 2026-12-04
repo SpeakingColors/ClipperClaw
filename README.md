@@ -16,10 +16,10 @@ Free and open source clipper plugin for Linux, Windows and macOS (VST3, planned)
 - Clean and transparent by default (Smooth shape, ADAA plus oversampling). Colour is optional: the Warm shape.
 
 ## Try the mockup
-Open `docs/mockups/ClipperClaw-mockups.html` in a browser. Press Play in the preview rig and turn the knobs. The sound is a browser preview of the planned DSP (see docs/DSP-SPEC.md), not the final plugin. Source is in `mockup-src/`; rebuild with `python3 mockup-src/build.py`.
+Open `docs/mockups/ClipperClaw-mockup.html` in a browser. Press Play in the preview rig and turn the knobs. The sound is a browser preview of the planned DSP (see docs/DSP-SPEC.md), not the final plugin. Source is in `mockup-src/`; rebuild with `python3 mockup-src/build.py`.
 
 ## Logo
-`docs/logo/claw-swipe.svg`
+`docs/logo/claw-swipe.svg`. Logos and name ideas: `docs/design/design-notes.html`.
 
 ## Privacy
 Free and open source, no telemetry, no data collected.
