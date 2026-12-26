@@ -8,7 +8,7 @@ function buildWindow(id,look,fill){
  el.appendChild(wl); el.appendChild(wr); el.appendChild(buildHeader(win));
  const bd=mk('div','bd'); el.appendChild(bd); el.appendChild(buildFooter(win));
  setupTips(win); fill(win,bd);
- win.setScale=s=>{win.s=clamp(s,0.4,1.6);el.style.transform='scale('+win.s+')';wrap.style.width=(980*win.s)+'px';wrap.style.height=(600*win.s)+'px';win.zoomBtn.textContent=Math.round(win.s/win.def*100)+'%';win.sizeRO.textContent=Math.round(980*win.s)+' x '+Math.round(600*win.s);};
+ win.setScale=s=>{win.s=clamp(s,0.4,1.6);el.style.transform='scale('+win.s+')';wrap.style.width=(980*win.s)+'px';wrap.style.height=(582*win.s)+'px';win.zoomBtn.textContent=Math.round(win.s/win.def*100)+'%';win.sizeRO.textContent=Math.round(980*win.s)+' x '+Math.round(582*win.s);};
  win.reset=()=>win.setScale(win.def);
  wl.ondblclick=win.reset; wr.ondblclick=win.reset;
  win.zoomBtn.onclick=()=>{const c=win.s/win.def, steps=[0.75,1,1.25,1.5], n=steps.find(x=>x>c+0.02)||0.75; win.setScale(win.def*n);};
@@ -18,7 +18,7 @@ function buildWindow(id,look,fill){
   h.addEventListener('pointermove',e=>{
    if(!st)return; const dx=e.clientX-st.x, dy=e.clientY-st.y; let c=[];
    if(d.includes('e')) c.push((980*st.s+2*dx)/980); if(d.includes('w')) c.push((980*st.s-2*dx)/980);
-   if(d.includes('s')) c.push((600*st.s+dy)/600); if(d.includes('n')) c.push((600*st.s-dy)/600);
+   if(d.includes('s')) c.push((582*st.s+dy)/582); if(d.includes('n')) c.push((582*st.s-dy)/582);
    win.setScale(d.length===2?Math.max(...c):c[0]);
   });
   h.addEventListener('pointerup',()=>st=null); h.addEventListener('pointercancel',()=>st=null);

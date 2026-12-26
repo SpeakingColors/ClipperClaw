@@ -1,10 +1,4 @@
 # Roadmap
-1. Mockup: pick final layout (done: Scope), logo (done: Claw Swipe), name (Clipper Claw).
-2. JUCE port of the mockup (same layout, wood cheeks, tooltips), using cat-ui.
-3. Real DSP: smooth knee, ADAA plus oversampling, level-matched bypass, auto loudness.
-4. Tests: alias audit, level match on four source types, knob-to-sound time.
-5. Offline installers (Windows .exe, Flatpak, macOS .pkg), PDF manual with interface tour.
-
-## Decided 2026-12-03
-- Chosen: name Clipper Claw, logo Claw Swipe, Scope as the main view (Curve and Loop selectable in Settings), Purple Soda Pop default, cat-ui walnut wood, footer shows only the size button.
-- DSP direction in docs/DSP-SPEC.md.
+- Done in 0.1.0: the plugin, ported from the approved mockup; engine with measured tests; installers for Linux, Windows and macOS; manual with interface tour.
+- [ ] Listening round by the author on real tracks, then tune the presets.
+- [ ] Reports from real DAWs on Linux, Windows and macOS.

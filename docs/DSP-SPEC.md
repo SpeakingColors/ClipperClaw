@@ -1,4 +1,8 @@
-# Clipper Claw DSP spec (for the JUCE port)
+# Clipper Claw DSP spec
+
+The plugin (src/ClipEngine.h) goes further than this first plan: the clean signal is only delayed, and only what is cut off goes
+through the oversampler, so sound under the ceiling passes bit for bit. The ceiling is a true peak ceiling with a short look-ahead.
+Delay 140 samples for every setting. Measured numbers: run `engine_test`. The text below is the original plan for the mockup engine.
 
 Goal: transparent and silky smooth by default. Colour is an option, never the default.
 

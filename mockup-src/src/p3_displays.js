@@ -25,7 +25,7 @@ function scopeDisplay(win,opts){
  const draw=()=>{
   const g=fit(cv); if(!g) return; const W=cv.clientWidth,H=cv.clientHeight,T=win.T,N=SRC.length;
   g.fillStyle=T.dsp; g.fillRect(0,0,W,H);
-  const pl=32,pr=W-6,cw=pr-pl,span=st.sync?Math.round(st.beats*60/BPM*FS):Math.round(st.ms/1000*FS), s0=Math.floor(FR.pos-span*0.3);
+  const pl=32,pr=W-6,cw=pr-pl,span=st.sync?Math.round(st.beats*60/BPM*FS):Math.round(st.ms/1000*FS), s0=Math.floor(FR.pos-span);
   const pM=new Float32Array(cw),pm=new Float32Array(cw),sM=new Float32Array(cw),sm=new Float32Array(cw); let pk=0;
   for(let i=0;i<cw;i++){
    const a=s0+Math.floor(i*span/cw), b=Math.max(a+1,s0+Math.floor((i+1)*span/cw));
@@ -33,7 +33,7 @@ function scopeDisplay(win,opts){
    for(let j=a;j<b;j++){const idx=((j%N)+N)%N,pv=PRE[idx],sv=SHP[idx]; if(pv>p1)p1=pv; if(pv<p0)p0=pv; if(sv>s1)s1=sv; if(sv<s0v)s0v=sv;}
    pM[i]=p1;pm[i]=p0;sM[i]=s1;sm[i]=s0v; const m=Math.max(p1,-p0); if(m>pk)pk=m;
   }
-  {const tg=Math.max(1.05,pk*1.07); st.ym=st.ym==null?tg:st.ym+(tg-st.ym)*0.06;} const ym=st.ym, hh=H/2-6, Y=v=>H/2-v/ym*hh;
+  {const tg=Math.max(1.05,pk*1.07); st.ym=st.ym==null?tg:st.ym+(tg-st.ym)*0.06;} const ym=st.ym, mid=(H-16)/2, hh=mid-4, Y=v=>mid-v/ym*hh;
   g.font=MONO; g.textBaseline='middle';
   let lastLy=-99;
   for(const db of [12,6,3,0,-3,-6,-12,-18]){
@@ -41,7 +41,7 @@ function scopeDisplay(win,opts){
    g.strokeStyle=db===0?'#ffffff55':'#ffffff18'; g.lineWidth=1; g.beginPath(); g.moveTo(pl,Y(a)+.5);g.lineTo(pr,Y(a)+.5);g.moveTo(pl,Y(-a)+.5);g.lineTo(pr,Y(-a)+.5);g.stroke();
    g.fillStyle=T.cap; g.textAlign='right'; g.fillText((db>0?'+':'')+db,pl-4,Y(a));
   }
-  g.strokeStyle='#ffffff33'; g.beginPath(); g.moveTo(pl,H/2+.5); g.lineTo(pr,H/2+.5); g.stroke();
+  g.strokeStyle='#ffffff33'; g.beginPath(); g.moveTo(pl,mid+.5); g.lineTo(pr,mid+.5); g.stroke();
   // pre outline
   g.strokeStyle=T.pre; g.lineWidth=1.2; g.globalAlpha=.85; g.beginPath(); for(let i=0;i<cw;i++){const y=Y(pM[i]); i?g.lineTo(pl+i,y):g.moveTo(pl,y);} g.stroke(); g.beginPath(); for(let i=0;i<cw;i++){const y=Y(pm[i]); i?g.lineTo(pl+i,y):g.moveTo(pl,y);} g.stroke(); g.globalAlpha=1;
   // clipped parts
@@ -55,20 +55,20 @@ function scopeDisplay(win,opts){
   g.fillStyle=T.out; g.globalAlpha=.9; for(let i=0;i<cw;i++){ const a=Y(sM[i]),b=Y(sm[i]); g.fillRect(pl+i,a,1,Math.max(1,b-a)); } g.globalAlpha=1;
   // ceiling
   const c=D.c; g.setLineDash([5,4]); g.strokeStyle=T.clip; g.lineWidth=1.4; g.beginPath(); g.moveTo(pl,Y(c));g.lineTo(pr,Y(c));g.moveTo(pl,Y(-c));g.lineTo(pr,Y(-c));g.stroke(); g.setLineDash([]);
-  {const tx='Ceiling '+P.ceil.toFixed(1)+' dB', tw=g.measureText(tx).width+8, ty=Math.max(10,Y(c)-8); g.fillStyle=T.dsp; g.globalAlpha=.85; g.fillRect(pr-tw-2,ty-7,tw,14); g.globalAlpha=1; g.fillStyle=T.clip; g.textAlign='right'; g.fillText(tx,pr-6,ty);}
+  {const tx='Ceiling '+P.ceil.toFixed(1)+' dB', tw=g.measureText(tx).width+8, ty=Math.max(10,Y(c)-8); g.fillStyle=T.dsp; g.globalAlpha=.85; g.fillRect(pl+4,ty-7,tw,14); g.globalAlpha=1; g.fillStyle=T.clip; g.textAlign='left'; g.fillText(tx,pl+8,ty);}
   // now
-  const nx=pl+cw*0.3; g.strokeStyle=T.acc; g.lineWidth=1.2; g.beginPath(); g.moveTo(nx,0);g.lineTo(nx,H);g.stroke(); g.fillStyle=T.acc; g.textAlign='left'; g.fillText('now',nx+3,H-8);
+  const nx=pr-1; g.strokeStyle=T.acc; g.lineWidth=1.2; g.beginPath(); g.moveTo(nx,0);g.lineTo(nx,H);g.stroke(); g.fillStyle=T.acc; g.textAlign='right'; g.fillText('now',nx-4,H-8);
   if(st.sync){
    const bs=60/BPM*FS; let b=Math.ceil(s0/bs); g.textAlign='left';
-   for(;b*bs<s0+span;b++){const x=pl+(b*bs-s0)/span*cw, bar=((b%4)+4)%4===0; g.strokeStyle=bar?'#ffffff55':'#ffffff22'; g.lineWidth=1; g.beginPath(); g.moveTo(x+.5,0);g.lineTo(x+.5,H-14);g.stroke(); if(bar&&cw/(st.beats/4)>60&&Math.abs(x-(pl+cw*0.3))>44){g.fillStyle=T.cap;g.fillText('bar '+((Math.floor(b/4)%2+2)%2+1),x+3,H-8);}}
+   for(;b*bs<s0+span;b++){const x=pl+(b*bs-s0)/span*cw, bar=((b%4)+4)%4===0; g.strokeStyle=bar?'#ffffff55':'#ffffff22'; g.lineWidth=1; g.beginPath(); g.moveTo(x+.5,0);g.lineTo(x+.5,H-14);g.stroke(); if(bar&&cw/(st.beats/4)>60&&x<pr-60){g.fillStyle=T.cap;g.fillText('bar '+((Math.floor(b/4)%2+2)%2+1),x+3,H-8);}}
   } else {
-   g.fillStyle=T.cap; g.textAlign='center'; for(const f of [0.1,0.5,0.7,0.9]){ const tm=(f-0.3)*st.ms; g.fillText((Math.abs(tm)>=1000?(tm/1000).toFixed(1)+' s':tm.toFixed(0)+' ms'),pl+cw*f,H-8); }
+   g.fillStyle=T.cap; g.textAlign='center'; for(const f of [0.1,0.3,0.5,0.7,0.87]){ const tm=(f-1)*st.ms; g.fillText((Math.abs(tm)>=1000?(tm/1000).toFixed(1)+' s':tm.toFixed(0)+' ms'),pl+cw*f,H-8); }
   }
   st.hit={pl,pr,Y,ym};
  };
  // drag the ceiling line
  let drag=false;
- const ceilFromEvent=e=>{ if(!st.hit)return; const r=cv.getBoundingClientRect(), y=(e.clientY-r.top)*(cv.clientHeight/r.height), H=cv.clientHeight; const v=Math.abs((H/2-y)/(H/2-6)*st.hit.ym); setP('ceil',l2dB(Math.max(v,1e-4))); };
+ const ceilFromEvent=e=>{ if(!st.hit)return; const r=cv.getBoundingClientRect(), y=(e.clientY-r.top)*(cv.clientHeight/r.height), H=cv.clientHeight; const v=Math.abs(((H-16)/2-y)/((H-16)/2-4)*st.hit.ym); setP('ceil',l2dB(Math.max(v,1e-4))); };
  cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);ceilFromEvent(e);});
  cv.addEventListener('pointermove',e=>{if(drag)ceilFromEvent(e);});
  cv.addEventListener('pointerup',()=>drag=false); cv.style.cursor='ns-resize';

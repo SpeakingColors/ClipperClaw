@@ -43,13 +43,20 @@ function closeDlg(win){ if(win.dlg){win.dlg.remove();win.dlg=null;} }
 
 /* ===== presets ===== */
 const FACT=[
+ {n:'Init',p:{inDb:0,outDb:0,ceil:0,knee:15,shape:1,os:2,dry:0,wet:100}},
  {n:'Kick Tamer',p:{inDb:6,outDb:0,ceil:-2,knee:15,shape:1,os:2,dry:0,wet:100}},
  {n:'Clean Peaks',p:{inDb:3,outDb:0,ceil:-1,knee:30,shape:1,os:2,dry:0,wet:100}},
  {n:'Gentle Glue',p:{inDb:2,outDb:0,ceil:-0.5,knee:70,shape:1,os:2,dry:0,wet:100}},
  {n:'Hardstyle Loud',p:{inDb:9,outDb:0,ceil:-0.3,knee:25,shape:1,os:2,dry:0,wet:100}},
  {n:'Warm Push',p:{inDb:5,outDb:0,ceil:-1.5,knee:50,shape:2,os:2,dry:0,wet:100}},
  {n:'Parallel Crunch',p:{inDb:12,outDb:0,ceil:-3,knee:0,shape:0,os:2,dry:50,wet:50}},
- {n:'Init',p:{inDb:0,outDb:0,ceil:0,knee:15,shape:1,os:2,dry:0,wet:100}}
+ {n:'Drum Bus Snap',p:{inDb:5,outDb:0,ceil:-1,knee:10,shape:1,os:2,dry:0,wet:100}},
+ {n:'Snare Flat Top',p:{inDb:8,outDb:0,ceil:-3,knee:0,shape:0,os:2,dry:0,wet:100}},
+ {n:'Lead Stab Tamer',p:{inDb:4,outDb:0,ceil:-2.5,knee:45,shape:1,os:2,dry:0,wet:100}},
+ {n:'Trance Master, light',p:{inDb:2,outDb:0,ceil:-0.3,knee:40,shape:1,os:2,dry:0,wet:100}},
+ {n:'Hardcore Master, hot',p:{inDb:7,outDb:0,ceil:-0.2,knee:20,shape:1,os:2,dry:0,wet:100}},
+ {n:'Bass Warmth',p:{inDb:6,outDb:0,ceil:-3,knee:50,shape:2,os:2,dry:30,wet:70}},
+ {n:'Rave Brick',p:{inDb:14,outDb:0,ceil:-0.3,knee:5,shape:0,os:2,dry:0,wet:100}}
 ];
 const PS={list:FACT.map(f=>({n:f.n,p:Object.assign({},f.p),user:false})),idx:0};
 const PKEYS=['inDb','outDb','ceil','knee','shape','os','dry','wet'];
@@ -104,11 +111,11 @@ function importDlg(win){
 /* ===== header and footer ===== */
 function buildHeader(win){
  const h=mk('div','hdr');
- h.innerHTML=`<div class="brand">${logo2(34)}<div><div class="bn nm">${NAME}</div><div class="bs">Studio 87</div></div></div>
+ h.innerHTML=`<div class="brand">${logoCC(36)}<div><div class="bn nm">${NAME}</div><div class="bs">Studio 87 &nbsp; v0.1.0</div></div></div>
  <div class="pbar"><button class="b" data-pv="-1" data-tip="Previous preset" aria-label="Previous preset">&#8249;</button><div class="pname" data-tip="Click to open the preset list. Double click to rename." tabindex="0"></div><button class="b" data-pv="1" data-tip="Next preset" aria-label="Next preset">&#8250;</button>
  <button class="b" data-a="save" data-tip="Save your settings as a preset. You choose whether to overwrite or save as new.">Save</button><button class="b" data-a="more" data-tip="Rename, delete, export or import presets.">More</button></div>
  <div class="sp"></div>
- <button class="b" data-a="guide" data-tip="Shows the controls and shortcuts.">Guide</button><button class="b" data-a="set" data-tip="Info bubbles, power saving and colour scheme.">Settings</button><button class="b" data-a="about" data-tip="About Studio 87, licence and support.">About &amp; Support</button>`;
+ <button class="b" data-a="guide" data-tip="Shows the controls and shortcuts.">Guide</button><button class="b" data-a="set" data-tip="Info bubbles, power saving and colour scheme.">Settings</button><button class="b" data-a="about" data-tip="About Studio 87, licence and support.">About &amp; Support</button><button class="b zoomb" data-tip="Window size. Double click a wood side to reset.">100%</button>`;
  const pn=h.querySelector('.pname'); let menu=null;
  const close=()=>{if(menu){menu.remove();menu=null;}};
  const upd=()=>{const c=PS.list[PS.idx]; pn.textContent=c.n+(isModified()?' *':'')+(c.user?'  (yours)':'');};
@@ -165,8 +172,8 @@ function settingsDlg(win){
  });
 }
 function aboutDlg(win){
- openDlg(win,`<h3>About &amp; Support</h3><div style="display:flex;justify-content:center;margin:4px 0">${logo2(64)}</div><ul>
- <li><span class="nm hl">${NAME}</span> by Studio 87, version 0.1 (design mockup).</li>
+ openDlg(win,`<h3>About &amp; Support</h3><div style="display:flex;justify-content:center;margin:4px 0">${logoCC(64)}</div><ul>
+ <li><span class="nm hl">${NAME}</span> by Studio 87, version 0.1.0.</li>
  <li>Free and open source, licence AGPL-3.0-or-later. Collects nothing and makes no network calls.</li>
  <li>Your presets live in your user data folder under Studio 87, in a folder named after the plugin. Uninstalling keeps them unless you choose to delete them.</li>
  <li>If you like it, you can leave a tip on Ko-fi. Nothing is locked and nothing nags.</li></ul>
@@ -174,9 +181,9 @@ function aboutDlg(win){
  <p><a class="b" href="studio87://open?product=ClipperClaw" data-tip="Opens Studio 87 Gear Updater to check this plugin for updates. Nothing is sent anywhere. If it is not installed, the GitHub page opens instead." style="display:inline-block;text-decoration:none;margin-right:8px">Open Studio 87 Gear Updater</a><a class="b" href="https://github.com/SpeakingColors/ClipperClaw" target="_blank" rel="noopener" data-tip="Opens this plugin&#39;s home page on GitHub in your browser. Nothing is sent by the plugin." style="display:inline-block;text-decoration:none;margin-right:8px">Open on GitHub</a></p>`);
 }
 function buildFooter(win){
- const f=mk('div','ftr'); f.style.justifyContent='flex-end';
+ const f=mk('div','ftr'); f.style.display='none';
  f.innerHTML=`<button class="b" data-tip="Cycles the window size: 75%, 100%, 125%, 150%. Drag any edge or corner to resize. Double click a wood side to reset.">100%</button>`;
- win.zoomBtn=f.querySelector('button'); win.sizeRO={};
+ win.zoomBtn=win.el.querySelector('.zoomb'); win.sizeRO={};
  return f;
 }
 
