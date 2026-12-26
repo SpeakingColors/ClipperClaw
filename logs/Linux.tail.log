@@ -1,48 +1,14 @@
-/home/runner/work/ClipperClaw/ClipperClaw/src/ClipEngine.h:232:49: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-  232 |     bool glide(float& v, float t) const { if (v == t) return false; const float s = (t - v) * a; v = std::abs(t - v) < 1e-6f || v + s == v ? t : v + s; return true; }
-      |                                               ~~^~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/ClipEngine.h:232:135: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-  232 |     bool glide(float& v, float t) const { if (v == t) return false; const float s = (t - v) * a; v = std::abs(t - v) < 1e-6f || v + s == v ? t : v + s; return true; }
-      |                                                                                                                                 ~~~~~~^~~~
-In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:4:
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h: In member function ‘virtual void kit::ValueCtl::mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&)’:
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:77:139: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
    77 |     void mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override { if (isEnabled() && ! dragging && w.deltaY != 0) nudge((w.deltaY > 0 ? 1.f : -1.f) * (e.mods.isShiftDown() ? .004f : .02f)); }
       |                                                                                                                                  ~~~~~~~~~^~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h: In member function ‘void kit::Presets::load(int)’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:273:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
-  273 |         if (list.empty()) return; const int n = (int) list.size(); i = ((i % n) + n) % n; const auto p = list[(size_t) i];
-      |         ^~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:273:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
-  273 |         if (list.empty()) return; const int n = (int) list.size(); i = ((i % n) + n) % n; const auto p = list[(size_t) i];
-      |                                   ^~~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:274:267: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-  274 |         for (auto& k : ids) if (auto* q = st.getParameter(k)) { const auto it = p.v.find(k); const float to = it != p.v.end() ? q->getNormalisableRange().convertTo0to1(q->getNormalisableRange().snapToLegalValue(it->second)) : q->getDefaultValue(); if (q->getValue() != to) { q->beginChangeGesture(); q->setValueNotifyingHost(to); q->endChangeGesture(); } }
-      |                                                                                                                                                                                                                                                             ~~~~~~~~~~~~~~^~~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h: In member function ‘bool kit::Presets::parse(const juce::String&, P&) const’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:288:9: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
-  288 |         for (auto& k : ids) if (auto* q = st.getParameter(k)) if (o->hasProperty(k)) { const auto q0 = o->getProperty(k); const double x = q0; if ((q0.isDouble() || q0.isInt() || q0.isInt64()) && std::isfinite(x)) { out.v[k] = q->getNormalisableRange().snapToLegalValue(q->getNormalisableRange().getRange().clipValue((float) x)); ++n; } } return n > 0;
-      |         ^~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:288:340: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
-  288 |         for (auto& k : ids) if (auto* q = st.getParameter(k)) if (o->hasProperty(k)) { const auto q0 = o->getProperty(k); const double x = q0; if ((q0.isDouble() || q0.isInt() || q0.isInt64()) && std::isfinite(x)) { out.v[k] = q->getNormalisableRange().snapToLegalValue(q->getNormalisableRange().getRange().clipValue((float) x)); ++n; } } return n > 0;
-      |                                                                                                                                                                                                                                                                                                                                                    ^~~~~~
-In file included from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:145,
-                 from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors/juce_audio_processors.h:64,
-                 from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_utils/juce_audio_utils.h:69,
-                 from /home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:2:
-/home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h: At global scope:
-/home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h:316:18: warning: ‘virtual void juce::AudioProcessor::processBlockBypassed(juce::AudioBuffer<double>&, juce::MidiBuffer&)’ was hidden [-Woverloaded-virtual=]
-  316 |     virtual void processBlockBypassed (AudioBuffer<double>& buffer,
-      |                  ^~~~~~~~~~~~~~~~~~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:10:162: note:   by ‘virtual void ClipperProcessor::processBlockBypassed(juce::AudioBuffer<float>&, juce::MidiBuffer&)’
-   10 |     void prepareToPlay(double, int) override; void releaseResources() override {} void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override; void processBlockBypassed(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
-      |                                                                                                                                                                  ^~~~~~~~~~~~~~~~~~~~
-/home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h:292:18: warning: ‘virtual void juce::AudioProcessor::processBlock(juce::AudioBuffer<double>&, juce::MidiBuffer&)’ was hidden [-Woverloaded-virtual=]
-  292 |     virtual void processBlock (AudioBuffer<double>& buffer,
-      |                  ^~~~~~~~~~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:10:88: note:   by ‘virtual void ClipperProcessor::processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&)’
-   10 |     void prepareToPlay(double, int) override; void releaseResources() override {} void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override; void processBlockBypassed(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
-      |                                                                                        ^~~~~~~~~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h: In member function ‘virtual void kit::Dialog::paint(juce::Graphics&)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:204:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  204 |             if (i.text.isEmpty()) continue; g.setColour(L.tx);
+      |             ^~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:204:45: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  204 |             if (i.text.isEmpty()) continue; g.setColour(L.tx);
+      |                                             ^
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h: In member function ‘virtual void kit::Dialog::paint(juce::Graphics&)’:
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:204:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
   204 |             if (i.text.isEmpty()) continue; g.setColour(L.tx);
@@ -84,6 +50,46 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce
 /home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:10:88: note:   by ‘virtual void ClipperProcessor::processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&)’
    10 |     void prepareToPlay(double, int) override; void releaseResources() override {} void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override; void processBlockBypassed(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
       |                                                                                        ^~~~~~~~~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h: In member function ‘void kit::Presets::load(int)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:273:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  273 |         if (list.empty()) return; const int n = (int) list.size(); i = ((i % n) + n) % n; const auto p = list[(size_t) i];
+      |         ^~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:273:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  273 |         if (list.empty()) return; const int n = (int) list.size(); i = ((i % n) + n) % n; const auto p = list[(size_t) i];
+      |                                   ^~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:274:267: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  274 |         for (auto& k : ids) if (auto* q = st.getParameter(k)) { const auto it = p.v.find(k); const float to = it != p.v.end() ? q->getNormalisableRange().convertTo0to1(q->getNormalisableRange().snapToLegalValue(it->second)) : q->getDefaultValue(); if (q->getValue() != to) { q->beginChangeGesture(); q->setValueNotifyingHost(to); q->endChangeGesture(); } }
+      |                                                                                                                                                                                                                                                             ~~~~~~~~~~~~~~^~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h: In member function ‘bool kit::Presets::parse(const juce::String&, P&) const’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:288:9: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  288 |         for (auto& k : ids) if (auto* q = st.getParameter(k)) if (o->hasProperty(k)) { const auto q0 = o->getProperty(k); const double x = q0; if ((q0.isDouble() || q0.isInt() || q0.isInt64()) && std::isfinite(x)) { out.v[k] = q->getNormalisableRange().snapToLegalValue(q->getNormalisableRange().getRange().clipValue((float) x)); ++n; } } return n > 0;
+      |         ^~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Kit.h:288:340: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  288 |         for (auto& k : ids) if (auto* q = st.getParameter(k)) if (o->hasProperty(k)) { const auto q0 = o->getProperty(k); const double x = q0; if ((q0.isDouble() || q0.isInt() || q0.isInt64()) && std::isfinite(x)) { out.v[k] = q->getNormalisableRange().snapToLegalValue(q->getNormalisableRange().getRange().clipValue((float) x)); ++n; } } return n > 0;
+      |                                                                                                                                                                                                                                                                                                                                                    ^~~~~~
+In file included from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:145,
+                 from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors/juce_audio_processors.h:64,
+                 from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_utils/juce_audio_utils.h:69,
+                 from /home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:2:
+/home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h: At global scope:
+/home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h:316:18: warning: ‘virtual void juce::AudioProcessor::processBlockBypassed(juce::AudioBuffer<double>&, juce::MidiBuffer&)’ was hidden [-Woverloaded-virtual=]
+  316 |     virtual void processBlockBypassed (AudioBuffer<double>& buffer,
+      |                  ^~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:10:162: note:   by ‘virtual void ClipperProcessor::processBlockBypassed(juce::AudioBuffer<float>&, juce::MidiBuffer&)’
+   10 |     void prepareToPlay(double, int) override; void releaseResources() override {} void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override; void processBlockBypassed(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+      |                                                                                                                                                                  ^~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h:292:18: warning: ‘virtual void juce::AudioProcessor::processBlock(juce::AudioBuffer<double>&, juce::MidiBuffer&)’ was hidden [-Woverloaded-virtual=]
+  292 |     virtual void processBlock (AudioBuffer<double>& buffer,
+      |                  ^~~~~~~~~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:10:88: note:   by ‘virtual void ClipperProcessor::processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&)’
+   10 |     void prepareToPlay(double, int) override; void releaseResources() override {} void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override; void processBlockBypassed(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+      |                                                                                        ^~~~~~~~~~~~
+In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.h:2,
+                 from /home/runner/work/ClipperClaw/ClipperClaw/src/Processor.cpp:2:
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void ScopeView::paint(juce::Graphics&)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:67:229: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+   67 |         g.setFont(kit::fMono(10)); float ly = -99; for (float db : { 12.f, 6.f, 3.f, 0.f, -3.f, -6.f, -12.f, -18.f }) { const float a = cc::dbToLin(db); if (a > ym * .98f) continue; g.setColour(juce::Colours::white.withAlpha(db == 0 ? .33f : .1f)); hline(g, pl, pr, Y(a)); hline(g, pl, pr, Y(-a)); if (std::abs(Y(a) - ly) >= 17) { ly = Y(a); g.setColour(L.cap); text(g, (db > 0 ? "+" : "") + juce::String((int) db), 0, ly, pl - 4, juce::Justification::centredRight); } }
+      |                                                                                                                                                                                                                                  ~~~^~~~
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void ScopeView::paint(juce::Graphics&)’:
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:67:229: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
    67 |         g.setFont(kit::fMono(10)); float ly = -99; for (float db : { 12.f, 6.f, 3.f, 0.f, -3.f, -6.f, -12.f, -18.f }) { const float a = cc::dbToLin(db); if (a > ym * .98f) continue; g.setColour(juce::Colours::white.withAlpha(db == 0 ? .33f : .1f)); hline(g, pl, pr, Y(a)); hline(g, pl, pr, Y(-a)); if (std::abs(Y(a) - ly) >= 17) { ly = Y(a); g.setColour(L.cap); text(g, (db > 0 ? "+" : "") + juce::String((int) db), 0, ly, pl - 4, juce::Justification::centredRight); } }
@@ -94,6 +100,16 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:75:101: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
    75 |             const auto& v = cols[(size_t) i]; const float x = pl + (float) i; if (v.p1 == 0 && v.p0 == 0) continue; const float a = Y(v.w1), b = Y(v.w0); rw.addWithoutMerging({ x, a, 1, juce::jmax(1.f, b - a) });
       |                                                                                                ~~~~~^~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:75:88: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+   75 |             const auto& v = cols[(size_t) i]; const float x = pl + (float) i; if (v.p1 == 0 && v.p0 == 0) continue; const float a = Y(v.w1), b = Y(v.w0); rw.addWithoutMerging({ x, a, 1, juce::jmax(1.f, b - a) });
+      |                                                                                   ~~~~~^~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:75:101: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+   75 |             const auto& v = cols[(size_t) i]; const float x = pl + (float) i; if (v.p1 == 0 && v.p0 == 0) continue; const float a = Y(v.w1), b = Y(v.w0); rw.addWithoutMerging({ x, a, 1, juce::jmax(1.f, b - a) });
+      |                                                                                                ~~~~~^~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void ScopeSpeed::mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:111:108: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  111 |     void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& w) override { if (w.deltaY != 0) set(juce::jlimit(0.f, 1.f, pos() + (w.deltaY > 0 ? 1.f : -1.f) * (view.sync() ? .25f : .04f))); }
+      |                                                                                                   ~~~~~~~~~^~~~
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void ScopeSpeed::mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&)’:
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:111:108: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
   111 |     void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& w) override { if (w.deltaY != 0) set(juce::jlimit(0.f, 1.f, pos() + (w.deltaY > 0 ? 1.f : -1.f) * (view.sync() ? .25f : .04f))); }
@@ -102,6 +118,14 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:152:92: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
   152 |         for (float x = LO; x <= HI + .01f; x += .25f) { const float y = Y(curve(x)); if (x == LO) { p.startNewSubPath(X(x), y); } else p.lineTo(X(x), y); } a = p; a.lineTo(X(HI), Y(HI)); for (float x = HI; x >= LO; x -= 1) a.lineTo(X(x), Y(x)); a.closeSubPath();
       |                                                                                          ~~^~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void CurveView::paint(juce::Graphics&)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:152:92: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  152 |         for (float x = LO; x <= HI + .01f; x += .25f) { const float y = Y(curve(x)); if (x == LO) { p.startNewSubPath(X(x), y); } else p.lineTo(X(x), y); } a = p; a.lineTo(X(HI), Y(HI)); for (float x = HI; x >= LO; x -= 1) a.lineTo(X(x), Y(x)); a.closeSubPath();
+      |                                                                                          ~~^~~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void LoopView::paint(juce::Graphics&)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:177:155: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  177 |         for (float db : { 6.f, 0.f, -6.f, -12.f }) { const float a = cc::dbToLin(db); if (a > ym) continue; g.setColour(juce::Colours::white.withAlpha(db == 0 ? .27f : .1f)); hline(g, x0, x0 + cw, Y(a)); hline(g, x0, x0 + cw, Y(-a)); g.setColour(L.cap); text(g, (db > 0 ? "+" : "") + juce::String((int) db), 0, Y(a), x0 - 4, juce::Justification::centredRight); }
+      |                                                                                                                                                        ~~~^~~~
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void LoopView::paint(juce::Graphics&)’:
 /home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:177:155: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
   177 |         for (float db : { 6.f, 0.f, -6.f, -12.f }) { const float a = cc::dbToLin(db); if (a > ym) continue; g.setColour(juce::Colours::white.withAlpha(db == 0 ? .27f : .1f)); hline(g, x0, x0 + cw, Y(a)); hline(g, x0, x0 + cw, Y(-a)); g.setColour(L.cap); text(g, (db > 0 ? "+" : "") + juce::String((int) db), 0, Y(a), x0 - 4, juce::Justification::centredRight); }
@@ -114,6 +138,21 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.h:3:
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:23:119: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
    23 |         for (auto* b : { &prev, &name, &next, &save, &more, &guide, &settings, &about, &zoom }) addAndMakeVisible(b); name.h = 14; name.screen = true;
       |                                                                                                                       ^~~~
+In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.h:3:
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h: In constructor ‘kit::Shell::Shell(kit::Product, kit::Presets&)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:23:9: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   23 |         for (auto* b : { &prev, &name, &next, &save, &more, &guide, &settings, &about, &zoom }) addAndMakeVisible(b); name.h = 14; name.screen = true;
+      |         ^~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:23:119: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   23 |         for (auto* b : { &prev, &name, &next, &save, &more, &guide, &settings, &about, &zoom }) addAndMakeVisible(b); name.h = 14; name.screen = true;
+      |                                                                                                                       ^~~~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h: In member function ‘virtual void kit::Shell::paint(juce::Graphics&)’:
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:40:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   40 |         if (logo) logo->drawWithin(g, { cheek + 8.f, 4, 36, 36 }, juce::RectanglePlacement::centred, 1); g.setColour(L.ttl); g.setFont(fBold(20, .06f)); g.drawText(prod.name.toUpperCase(), cheek + 51, 4, 180, 23, juce::Justification::centredLeft, false);
+      |         ^~
+/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:40:106: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   40 |         if (logo) logo->drawWithin(g, { cheek + 8.f, 4, 36, 36 }, juce::RectanglePlacement::centred, 1); g.setColour(L.ttl); g.setFont(fBold(20, .06f)); g.drawText(prod.name.toUpperCase(), cheek + 51, 4, 180, 23, juce::Justification::centredLeft, false);
+      |                                                                                                          ^
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h: In member function ‘virtual void kit::Shell::paint(juce::Graphics&)’:
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:40:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
    40 |         if (logo) logo->drawWithin(g, { cheek + 8.f, 4, 36, 36 }, juce::RectanglePlacement::centred, 1); g.setColour(L.ttl); g.setFont(fBold(20, .06f)); g.drawText(prod.name.toUpperCase(), cheek + 51, 4, 180, 23, juce::Justification::centredLeft, false);
@@ -125,45 +164,6 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.h:3:
 /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.cpp:34:245: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
    34 |     const struct { const char* n; float g; } au[3] = { { "Gentle", 1.5f }, { "Medium", 3 }, { "Loud", 5 } }; for (auto& a : au) { auto* b = own(new kit::Btn(ui, a.n, "Listens to the last seconds and sets In for about +" + juce::String(a.g, a.g == 1.5f ? 1 : 0) + " dB RMS at your current ceiling, knee and shape. Play your sound first.")); b->onClick = [this, g = a.g] { autoDrive(g); }; autos.add(b); }
       |                                                                                                                                                                                                                                                 ~~~~^~~~~~~
-In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.h:2,
-                 from /home/runner/work/ClipperClaw/ClipperClaw/src/Processor.cpp:2:
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void ScopeView::paint(juce::Graphics&)’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:67:229: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-   67 |         g.setFont(kit::fMono(10)); float ly = -99; for (float db : { 12.f, 6.f, 3.f, 0.f, -3.f, -6.f, -12.f, -18.f }) { const float a = cc::dbToLin(db); if (a > ym * .98f) continue; g.setColour(juce::Colours::white.withAlpha(db == 0 ? .33f : .1f)); hline(g, pl, pr, Y(a)); hline(g, pl, pr, Y(-a)); if (std::abs(Y(a) - ly) >= 17) { ly = Y(a); g.setColour(L.cap); text(g, (db > 0 ? "+" : "") + juce::String((int) db), 0, ly, pl - 4, juce::Justification::centredRight); } }
-      |                                                                                                                                                                                                                                  ~~~^~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:75:88: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-   75 |             const auto& v = cols[(size_t) i]; const float x = pl + (float) i; if (v.p1 == 0 && v.p0 == 0) continue; const float a = Y(v.w1), b = Y(v.w0); rw.addWithoutMerging({ x, a, 1, juce::jmax(1.f, b - a) });
-      |                                                                                   ~~~~~^~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:75:101: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-   75 |             const auto& v = cols[(size_t) i]; const float x = pl + (float) i; if (v.p1 == 0 && v.p0 == 0) continue; const float a = Y(v.w1), b = Y(v.w0); rw.addWithoutMerging({ x, a, 1, juce::jmax(1.f, b - a) });
-      |                                                                                                ~~~~~^~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void ScopeSpeed::mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&)’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:111:108: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-  111 |     void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& w) override { if (w.deltaY != 0) set(juce::jlimit(0.f, 1.f, pos() + (w.deltaY > 0 ? 1.f : -1.f) * (view.sync() ? .25f : .04f))); }
-      |                                                                                                   ~~~~~~~~~^~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void CurveView::paint(juce::Graphics&)’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:152:92: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-  152 |         for (float x = LO; x <= HI + .01f; x += .25f) { const float y = Y(curve(x)); if (x == LO) { p.startNewSubPath(X(x), y); } else p.lineTo(X(x), y); } a = p; a.lineTo(X(HI), Y(HI)); for (float x = HI; x >= LO; x -= 1) a.lineTo(X(x), Y(x)); a.closeSubPath();
-      |                                                                                          ~~^~~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h: In member function ‘virtual void LoopView::paint(juce::Graphics&)’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/Displays.h:177:155: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
-  177 |         for (float db : { 6.f, 0.f, -6.f, -12.f }) { const float a = cc::dbToLin(db); if (a > ym) continue; g.setColour(juce::Colours::white.withAlpha(db == 0 ? .27f : .1f)); hline(g, x0, x0 + cw, Y(a)); hline(g, x0, x0 + cw, Y(-a)); g.setColour(L.cap); text(g, (db > 0 ? "+" : "") + juce::String((int) db), 0, Y(a), x0 - 4, juce::Justification::centredRight); }
-      |                                                                                                                                                        ~~~^~~~
-In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.h:3:
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h: In constructor ‘kit::Shell::Shell(kit::Product, kit::Presets&)’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:23:9: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
-   23 |         for (auto* b : { &prev, &name, &next, &save, &more, &guide, &settings, &about, &zoom }) addAndMakeVisible(b); name.h = 14; name.screen = true;
-      |         ^~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:23:119: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
-   23 |         for (auto* b : { &prev, &name, &next, &save, &more, &guide, &settings, &about, &zoom }) addAndMakeVisible(b); name.h = 14; name.screen = true;
-      |                                                                                                                       ^~~~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h: In member function ‘virtual void kit::Shell::paint(juce::Graphics&)’:
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:40:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
-   40 |         if (logo) logo->drawWithin(g, { cheek + 8.f, 4, 36, 36 }, juce::RectanglePlacement::centred, 1); g.setColour(L.ttl); g.setFont(fBold(20, .06f)); g.drawText(prod.name.toUpperCase(), cheek + 51, 4, 180, 23, juce::Justification::centredLeft, false);
-      |         ^~
-/home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:40:106: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
-   40 |         if (logo) logo->drawWithin(g, { cheek + 8.f, 4, 36, 36 }, juce::RectanglePlacement::centred, 1); g.setColour(L.ttl); g.setFont(fBold(20, .06f)); g.drawText(prod.name.toUpperCase(), cheek + 51, 4, 180, 23, juce::Justification::centredLeft, false);
-      |                                                                                                          ^
 [ 42%] Building CXX object CMakeFiles/ClipperClaw.dir/_deps/juce-src/modules/juce_gui_basics/juce_gui_basics.cpp.o
 [ 44%] Building CXX object CMakeFiles/ClipperClaw.dir/_deps/juce-src/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
 In file included from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce-src/modules/juce_core/system/juce_StandardHeader.h:108,
@@ -197,25 +197,25 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/build/_deps/juce
 [ 70%] Building CXX object CMakeFiles/ClipperClaw.dir/_deps/juce-src/modules/juce_dsp/juce_dsp.cpp.o
 [ 71%] Linking CXX static library "ClipperClaw_artefacts/Release/libClipper Claw_SharedCode.a"
 [ 71%] Built target ClipperClaw
-[ 72%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o
-[ 74%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
-[ 75%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o
-[ 77%] Building CXX object CMakeFiles/window_test.dir/tests/window_test.cpp.o
+[ 74%] Building CXX object CMakeFiles/window_test.dir/tests/window_test.cpp.o
+[ 74%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[ 75%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o
+[ 77%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o
 <command-line>: warning: ‘JUCE_STANDALONE_APPLICATION’ redefined
 <command-line>: note: this is the location of the previous definition
-[ 78%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
-[ 80%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
-[ 81%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o
-[ 82%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
-[ 84%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
-[ 85%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
-[ 87%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o
-[ 88%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o
-[ 90%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o
-[ 91%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
-[ 92%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
-[ 94%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o
-[ 95%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o
+[ 81%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o
+[ 81%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[ 81%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[ 82%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[ 84%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[ 85%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[ 87%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o
+[ 88%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o
+[ 90%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[ 91%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[ 94%] Building CXX object CMakeFiles/ClipperClaw_Standalone.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o
+[ 94%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o
+[ 95%] Building CXX object CMakeFiles/ClipperClaw_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o
 In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Processor.h:3,
                  from /home/runner/work/ClipperClaw/ClipperClaw/tests/window_test.cpp:3:
 /home/runner/work/ClipperClaw/ClipperClaw/src/ClipEngine.h: In constructor ‘cc::Kernels::Kernels(int)’:
@@ -324,6 +324,7 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/src/Editor.h:3:
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:23:119: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
    23 |         for (auto* b : { &prev, &name, &next, &save, &more, &guide, &settings, &about, &zoom }) addAndMakeVisible(b); name.h = 14; name.screen = true;
       |                                                                                                                       ^~~~
+[ 97%] Linking CXX executable "ClipperClaw_artefacts/Release/Standalone/Clipper Claw"
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h: In member function ‘virtual void kit::Shell::paint(juce::Graphics&)’:
 /home/runner/work/ClipperClaw/ClipperClaw/src/kit/Shell.h:40:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
    40 |         if (logo) logo->drawWithin(g, { cheek + 8.f, 4, 36, 36 }, juce::RectanglePlacement::centred, 1); g.setColour(L.ttl); g.setFont(fBold(20, .06f)); g.drawText(prod.name.toUpperCase(), cheek + 51, 4, 180, 23, juce::Justification::centredLeft, false);
@@ -361,7 +362,6 @@ In file included from /home/runner/work/ClipperClaw/ClipperClaw/tests/window_tes
 /home/runner/work/ClipperClaw/ClipperClaw/tests/window_test.cpp:19:138: note: shadowed declaration is here
    19 |     ClipperProcessor p; Head head; std::unique_ptr<juce::AudioProcessorEditor> ed; juce::File out; float scale = 1; int step = 0; double t = 0;
       |                                                                                                                                          ^
-[ 97%] Linking CXX executable "ClipperClaw_artefacts/Release/Standalone/Clipper Claw"
 [ 97%] Built target ClipperClaw_Standalone
 [ 98%] Linking CXX executable window_test_artefacts/Release/window_test
 [ 98%] Built target window_test
