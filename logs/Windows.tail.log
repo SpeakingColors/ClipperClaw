@@ -16,7 +16,7 @@
 -- Exporting juceaide
 -- Testing juceaide
 -- Finished setting up juceaide
--- Configuring done (122.2s)
+-- Configuring done (145.1s)
 -- Generating done (0.2s)
 CMake Warning (unused-cli):
   Manually-specified variables were not used by the project:
@@ -29,11 +29,11 @@ MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
 
   Checking File Globs
   1>Checking Build System
-  Generating ClipperClaw_artefacts/JuceLibraryCode/ClipperClaw_resources.rc
   Generating window_test_artefacts/JuceLibraryCode/window_test_resources.rc
-  Building Custom Rule D:/a/ClipperClaw/ClipperClaw/CMakeLists.txt
+  Generating ClipperClaw_artefacts/JuceLibraryCode/ClipperClaw_resources.rc
   Building Custom Rule D:/a/ClipperClaw/ClipperClaw/CMakeLists.txt
   Building VST3 manifest helper for ClipperClaw
+  Building Custom Rule D:/a/ClipperClaw/ClipperClaw/CMakeLists.txt
   window_test_rc_lib.vcxproj -> D:\a\ClipperClaw\ClipperClaw\build\window_test_rc_lib.dir\Release\window_test_rc_lib.lib
   ClipperClaw_rc_lib.vcxproj -> D:\a\ClipperClaw\ClipperClaw\build\ClipperClaw_rc_lib.dir\Release\ClipperClaw_rc_lib.lib
   -- The CXX compiler identification is MSVC 19.52.37032.0
@@ -42,7 +42,7 @@ MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
   -- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
   -- Detecting CXX compile features
   -- Detecting CXX compile features - done
-  -- Configuring done (1.9s)
+  -- Configuring done (2.0s)
   -- Generating done (0.0s)
   -- Build files have been written to: D:/a/ClipperClaw/ClipperClaw/build/vst3_helpers/ClipperClaw
   MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
@@ -53,8 +53,8 @@ MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
     vst3_helper.vcxproj -> D:\a\ClipperClaw\ClipperClaw\build\vst3_helpers\ClipperClaw\vst3_helper.exe
     Building Custom Rule D:/a/ClipperClaw/ClipperClaw/build/_deps/juce-src/extras/Build/CMake/juce_vst3_helper/CMakeLists.txt
   Building Custom Rule D:/a/ClipperClaw/ClipperClaw/CMakeLists.txt
-  Generating juce_binarydata_ClipperData/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData.h
   Building Custom Rule D:/a/ClipperClaw/ClipperClaw/build/_deps/cat_ui-src/CMakeLists.txt
+  Generating juce_binarydata_ClipperData/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_ClipperData/JuceLibraryCode/BinaryData.h
   Building Custom Rule D:/a/ClipperClaw/ClipperClaw/CMakeLists.txt
   CatLookAndFeel.cpp
   CatFrame.cpp
@@ -84,12 +84,12 @@ MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
   juce_audio_processors.cpp
   juce_gui_extra.cpp
 D:\a\ClipperClaw\ClipperClaw\src\ClipEngine.h(141,92): warning C4458: declaration of 'r' hides class member [D:\a\ClipperClaw\ClipperClaw\build\ClipperClaw.vcxproj]
-  (compiling source file '../src/Processor.cpp')
+  (compiling source file '../src/Editor.cpp')
       D:\a\ClipperClaw\ClipperClaw\src\ClipEngine.h(163,82):
       see declaration of 'cc::CeilingGuard::r'
   
 D:\a\ClipperClaw\ClipperClaw\src\ClipEngine.h(141,92): warning C4458: declaration of 'r' hides class member [D:\a\ClipperClaw\ClipperClaw\build\ClipperClaw.vcxproj]
-  (compiling source file '../src/Editor.cpp')
+  (compiling source file '../src/Processor.cpp')
       D:\a\ClipperClaw\ClipperClaw\src\ClipEngine.h(163,82):
       see declaration of 'cc::CeilingGuard::r'
   
@@ -155,9 +155,9 @@ D:\a\ClipperClaw\ClipperClaw\build\_deps\juce-src\modules\juce_gui_basics\juce_g
   Building Custom Rule D:/a/ClipperClaw/ClipperClaw/CMakeLists.txt
   engine_test.cpp
   juce_audio_plugin_client_AAX.cpp
-  window_test.cpp
   juce_audio_plugin_client_AAX_utils.cpp
   juce_audio_plugin_client_ARA.cpp
+  window_test.cpp
   juce_audio_plugin_client_LV2.cpp
   juce_audio_plugin_client_Standalone.cpp
   juce_audio_plugin_client_Unity.cpp
