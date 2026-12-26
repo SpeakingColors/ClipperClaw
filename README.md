@@ -6,7 +6,7 @@ Free and open source clipper plugin for Linux, Windows and macOS (VST3 and stand
 
 <p align="center"><img src="docs/screenshot.png" width="900" alt="Clipper Claw window"><br><sub>The real plugin window.</sub></p>
 
-**[Download the latest release](https://github.com/SpeakingColors/ClipperClaw/releases)** (test builds: measured, not yet tried in many DAWs). [Manual (PDF)](docs/ClipperClaw-manual.pdf)
+**[Download the latest release](https://github.com/SpeakingColors/ClipperClaw/releases)**. [Manual (PDF)](docs/ClipperClaw-manual.pdf)
 
 ## What it does
 - Scope with the cut-off peaks glowing pink and a ceiling line you can drag. 200 ms to 12.8 s, or 1 beat to 8 bars in time with your song.

@@ -72,7 +72,7 @@
   {
     "n": 15,
     "name": "Numbers",
-    "tip": "Share of the last seconds where the signal went past the ceiling and got cut."
+    "tip": "Peak minus RMS, input then output. A lower crest means more punch is traded for loudness."
   },
   {
     "n": 16,
